@@ -4,220 +4,532 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Dominik shop – Pokémon karty, Jumbo karty a časopisy skladem.">
+<meta name="theme-color" content="#0f121a">
 <link rel="icon" type="image/png" href="img/logo.png">
-<style>html{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
-<title>Dominik shop</title>
+<style>html{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Dominik shop – Pokémon karty skladem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: compact shop header, search + category chips, responsive card grid (3:4 photo tiles), lightbox overlay */
 :root{
-  --bg:#0f121a; --surface:#171b26; --surface-2:#1d2230; --ink:#e7e9f0; --muted:#98a0b4; --line:#2a3041;
-  --accent:#8299ff; --accent-ink:#0f121a; --gold:#f0c43a; --gold-soft:#3a3115; --gold-ink:#f6dd8e; --red:#e5544b;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.3);
+  --bg:#0f121a; --surface:#171b26; --surface-2:#1d2230; --surface-3:#242a3a; --ink:#e7e9f0; --muted:#98a0b4; --line:#2a3041;
+  --accent:#8299ff; --accent-ink:#0f121a; --gold:#f0c43a; --gold-soft:#3a3115; --gold-ink:#f6dd8e; --auk:#f06a1d;
   --f-display:"Unbounded",system-ui,sans-serif; --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
-button,input{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{padding-block:28px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--bg))}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:72px;height:72px;border-radius:50%;flex:none;display:block;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-@media (max-width:520px){.logo{width:56px;height:56px}}
-h1{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,4vw,32px);letter-spacing:-.01em;margin:0;text-wrap:balance}
-.lead{color:var(--muted);margin:10px 0 0;max-width:62ch}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:rgba(15,18,26,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{width:40px;height:40px;border-radius:50%;display:block}
+.brand b{font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.search{flex:1 1 auto;position:relative;min-width:0}
+.search input{width:100%;min-height:44px;padding:10px 12px 10px 38px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.cartbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.cartbtn .cnt{background:var(--accent-ink);color:var(--accent);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+@media (max-width:560px){.brand b{display:none}.cartbtn .lbl{display:none}.bar .wrap{gap:10px}}
+
+/* hero */
+.hero{border-bottom:1px solid var(--line);background:radial-gradient(1200px 400px at 80% 0%,rgba(130,153,255,.12),transparent 60%),linear-gradient(180deg,var(--surface),var(--bg))}
+.hero .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:28px;padding-block:36px 32px}
+.hero-txt{flex:999 1 440px;min-width:0}
+.kicker{margin:0 0 10px;color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4.4vw,42px);line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:14px 0 0;max-width:60ch;font-size:16px}
 .lead b{color:var(--ink);font-weight:600}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .cbtn{display:inline-flex;flex-direction:column;gap:1px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);border-left:4px solid var(--c);min-width:0}
 .cbtn span{font-weight:500;font-size:12px;color:var(--muted)}
 .cbtn:hover{border-color:var(--c)}
-.cbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cbtn.aukro{--c:#f0c43a}.cbtn.vinted{--c:#2fbfa8}.cbtn.fb{--c:#8299ff}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
 .tag b{color:var(--ink)}
-main{padding-block:18px 56px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.search{flex:1 1 260px;position:relative;min-width:0}
-.search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.sel{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 10px;max-width:100%;font-size:14px}
-.sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sel[hidden]{display:none}
-.rr{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
-.rr b{font-weight:600;color:var(--accent)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.fan{flex:1 1 300px;display:flex;justify-content:center;align-items:center;min-height:220px;padding:8px 0}
+.fan button{border:0;padding:0;background:none;width:clamp(96px,12vw,150px);margin:0 -10px;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:transform .2s}
+.fan button img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+.fan button:nth-child(1){transform:rotate(-8deg) translateY(8px)}
+.fan button:nth-child(2){transform:translateY(-10px);z-index:1}
+.fan button:nth-child(3){transform:rotate(8deg) translateY(8px)}
+@media (prefers-reduced-motion:no-preference){.fan button:hover{transform:translateY(-18px) scale(1.04);z-index:2}}
+@media (max-width:620px){.fan{display:none}}
+
+/* filters */
+main{padding-block:20px 64px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip:hover{color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chip .n{font-family:var(--f-mono);font-weight:400;opacity:.75;margin-left:4px}
-.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-@media (max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0;text-align:left;padding:0;cursor:pointer;transition:border-color .15s,transform .15s}
-.card:hover{border-color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.card:hover{transform:translateY(-2px)}}
-.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card.nophoto{cursor:default}
-.cell{display:flex;flex-direction:column;gap:6px;min-width:0}
-.cell>.card{flex:1}
-.auk{display:block;text-align:center;font-size:13px;font-weight:700;padding:7px 10px;border-radius:9px;background:#f06a1d;color:#fff;text-decoration:none}
-.auk:hover{filter:brightness(1.08)}
-.auk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.onauk{position:absolute;left:8px;bottom:8px;background:#f06a1d;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
-.btn.aukbtn{background:#f06a1d;border-color:#f06a1d;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
-.ph{aspect-ratio:3/4;background:var(--surface-2);display:grid;place-items:center;position:relative;max-width:100%;width:100%}
+.chip .n{font-family:var(--f-mono);font-weight:400;opacity:.7;margin-left:6px;font-size:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.fld{display:grid;gap:4px;flex:1 1 200px;min-width:0}
+.fld>span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sel{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:0 12px;font-size:14px}
+.rlabel{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.rars{display:flex;gap:6px;flex-wrap:wrap}
+.rchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.rchip i{width:9px;height:9px;border-radius:50%;background:var(--dot);flex:none}
+.rchip .n{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:12px}
+.rchip[aria-pressed="true"]{border-color:var(--dot);background:color-mix(in srgb,var(--dot) 22%,var(--surface-2))}
+.resline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.resline b{color:var(--ink)}
+.clear{border:0;background:none;color:var(--accent);font-weight:600;padding:8px 4px;min-height:44px}
+.ftoggle{display:none}
+@media (max-width:700px){
+  .ftoggle{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 14px;font-weight:700;margin-bottom:12px}
+  .ftoggle .act{color:var(--accent);font-size:13px}
+  .panel.closed{display:none}
+  .rars{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .rchip{flex:none}
+}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+@media (max-width:460px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .15s,transform .15s}
+.cell:hover{border-color:#3b4360}
+@media (prefers-reduced-motion:no-preference){.cell:hover{transform:translateY(-2px)}}
+.cell.flash{outline:3px solid var(--gold);outline-offset:3px}
+.cell.in{border-color:var(--accent)}
+.ph{display:block;width:100%;border:0;padding:0;background:var(--surface-2);aspect-ratio:3/4;position:relative}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph .none{color:var(--muted);font-size:12px;text-align:center;display:grid;gap:8px;justify-items:center;padding:12px}
-.ph .none i{width:44px;height:60px;border:2px dashed var(--line);border-radius:6px;display:block}
-.qty{position:absolute;right:8px;top:8px;background:rgba(15,18,26,.82);color:var(--ink);font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
-.body{padding:10px 12px 12px;display:grid;gap:3px;min-width:0}
+.ph .none{height:100%;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center;padding:12px}
+.badge{position:absolute;background:rgba(15,18,26,.85);color:var(--ink);font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.b-qty{right:8px;top:8px;font-variant-numeric:tabular-nums}
+.b-two{left:8px;top:8px;font-weight:600}
+.b-auk{left:8px;bottom:8px;background:var(--auk);color:#fff}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.rp{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--dot) 20%,transparent);border:1px solid color-mix(in srgb,var(--dot) 55%,transparent);border-radius:999px;padding:2px 8px;max-width:100%}
+.rp i{width:7px;height:7px;border-radius:50%;background:var(--dot);flex:none}
+.rp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.ed{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:auto;padding-top:4px}
 .id{font-family:var(--f-mono);color:var(--gold-ink)}
-.empty{padding:48px 16px;text-align:center;color:var(--muted)}
+.price{font-weight:700;font-size:16px;color:var(--ink)}
+.acts{display:flex;gap:6px;padding:0 12px 12px}
+.add{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:13px}
+.add[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.auk{flex:none;display:inline-grid;place-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--auk);color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.empty{grid-column:1/-1;padding:56px 16px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-family:var(--f-display);font-weight:500;margin-bottom:6px}
-footer{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--muted);font-size:13px}
+.more{display:flex;justify-content:center;margin-top:22px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:999px}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.aukbtn{background:var(--auk);border-color:var(--auk);color:#fff}
+footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:13px}
+
 /* lightbox */
-.lb{position:fixed;inset:0;z-index:20;background:rgba(8,10,15,.92);display:grid;grid-template-rows:auto 1fr auto;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-.lb-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(8,10,15,.94);display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.lb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .lb-title{font-weight:600;min-width:0}
 .lb-title .id{margin-right:8px}
-.lb-img{display:grid;place-items:center;min-height:0;padding-block:10px}
-.lb-img{overflow:hidden}
-.lb-img img{max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);object-fit:contain;border-radius:8px}
-.lb-nav{display:flex;justify-content:center;gap:10px}
-.lb-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.card.flash{outline:3px solid var(--gold);outline-offset:3px}
-.lb{grid-template-rows:auto auto 1fr auto}
-.sides{display:flex;justify-content:center;gap:6px;padding-top:10px}
-.btn.sm{padding:5px 12px;font-size:13px;border-radius:999px}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.two{position:absolute;left:8px;top:8px;background:rgba(15,18,26,.82);color:var(--ink);font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600}
-.btn:hover{border-color:var(--muted)}
-.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn[disabled]{opacity:.4;cursor:default}
-</style>
+.lb-title small{display:block;color:var(--muted);font-weight:500}
+.lb-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sides{display:flex;justify-content:center;gap:6px}
+.lb-img{display:grid;place-items:center;min-height:0;overflow:hidden}
+.lb-img img{max-width:100%;max-height:calc(100dvh - 220px);object-fit:contain;border-radius:10px}
+.lb-nav{display:flex;justify-content:center;align-items:center;gap:10px}
 
+/* drawer */
+.dr-bg{position:fixed;inset:0;z-index:40;background:rgba(8,10,15,.6)}
+.dr{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.dr-h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-h h2{margin:0;font-family:var(--f-display);font-size:18px;font-weight:700}
+.dr-list{flex:1;overflow:auto;padding:8px 18px;display:grid;gap:10px;align-content:start}
+.dr-it{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}
+.dr-it img{width:48px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;display:block;background:var(--surface-2)}
+.dr-it .nm{font-size:14px}
+.dr-it small{color:var(--muted);font-size:12px}
+.x{border:0;background:none;color:var(--muted);min-width:44px;min-height:44px;font-size:20px}
+.dr-f{border-top:1px solid var(--line);padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.dr-f p{margin:0;font-size:13px;color:var(--muted)}
+.msg{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:10px;font:inherit;font-size:13px;color:var(--ink)}
+.dr-f .row{gap:8px}
+.dr-f .btn{flex:1 1 auto;justify-content:center}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+</style>
 </head>
 <body>
-<header>
+<div class="bar">
   <div class="wrap">
-    <div class="brand"><img class="logo" src="img/logo.png" alt="" width="72" height="72"><h1>Dominik shop</h1></div>
-    <p class="lead">Pokémon karty, Jumbo karty a časopisy, které mám teď skladem. Kliknutím na kartu zobrazíš velkou fotku přední i zadní strany. Máš o něco zájem? Napiš mi a uveď <b>číslo položky</b> (třeba <span class="id">#185</span>).</p>
-    <nav class="contact" aria-label="Kde mě najdeš">
-      <a class="cbtn aukro" href="https://aukro.cz/uzivatel/Dominik_shop/nabidky" target="_blank" rel="noopener">Aukro<span>Dominik_shop</span></a>
-      <a class="cbtn vinted" href="https://www.vinted.cz/member/184485395-ticdomshop" target="_blank" rel="noopener">Vinted<span>ticdomshop</span></a>
-      <a class="cbtn fb" href="https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook<span>napiš mi zprávu</span></a>
-    </nav>
-    <div class="meta" id="meta"></div>
+    <a class="brand" href="./" aria-label="Dominik shop – úvod"><img src="img/logo.png" alt="" width="40" height="40"><b>Dominik shop</b></a>
+    <label class="search"><span class="vh">Hledat v nabídce</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Hledat: Pikachu, Charizard, PAL, #185…" autocomplete="off"></label>
+    <button class="cartbtn" id="cartbtn" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="lbl">Můj výběr</span><span class="cnt" id="cnt">0</span></button>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-txt">
+      <p class="kicker" id="kicker">Skladem</p>
+      <h1>Pokémon karty, sealed promo a sběratelské kousky</h1>
+      <p class="lead">Všechno, co mám teď skladem, s fotkou přední i zadní strany. Vyber si karty do <b>Mého výběru</b> a pošli mi zprávu na Facebook, Aukro nebo Vinted. Seznam čísel položek se vyplní sám.</p>
+      <nav class="contact" aria-label="Kde mě najdeš">
+        <a class="cbtn aukro" href="https://aukro.cz/uzivatel/Dominik_shop/nabidky" target="_blank" rel="noopener">Aukro<span>Dominik_shop</span></a>
+        <a class="cbtn vinted" href="https://www.vinted.cz/member/184485395-ticdomshop" target="_blank" rel="noopener">Vinted<span>ticdomshop</span></a>
+        <a class="cbtn fb" href="https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook<span>napiš mi zprávu</span></a>
+      </nav>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="fan" id="fan" aria-label="Vybrané karty"></div>
   </div>
 </header>
-<main class="wrap">
-  <div class="tools">
-    <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Hledat kartu, třeba Pikachu, Charizard nebo #185" aria-label="Hledat v nabídce"></label>
-    <select id="rar" class="sel" aria-label="Vzácnost"></select>
-    <select id="typ" class="sel" aria-label="Typ karty"></select>
-  </div>
-  <div class="tools chips" id="chips"></div>
-  <div class="grid" id="grid" aria-live="polite"></div>
+
+<main class="wrap" id="nabidka">
+  <div class="cats" id="chips" role="group" aria-label="Kategorie"></div>
+  <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="panel"><span>Filtry a řazení</span><span class="act" id="factive"></span></button>
+  <section class="panel closed" id="panel" aria-label="Filtry">
+    <div class="row">
+      <label class="fld"><span>Edice</span><select id="set" class="sel"></select></label>
+      <label class="fld" id="typwrap"><span>Typ karty</span><select id="typ" class="sel"></select></label>
+      <label class="fld"><span>Řazení</span><select id="sort" class="sel">
+        <option value="new">Nejnovější edice</option>
+        <option value="rar">Nejvzácnější</option>
+        <option value="name">Podle názvu A–Z</option>
+        <option value="id">Podle čísla položky</option>
+        <option value="price" data-price>Od nejlevnějšího</option>
+        <option value="price-d" data-price>Od nejdražšího</option>
+      </select></label>
+    </div>
+    <div class="rlabel" id="rlabel">Vzácnost</div>
+    <div class="rars" id="rars" role="group" aria-labelledby="rlabel"></div>
+  </section>
+  <div class="resline"><span id="count" aria-live="polite"></span><button class="clear" id="clear" type="button" hidden>Zrušit filtry</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="more"><button class="btn" id="more" type="button" hidden>Zobrazit další</button></div>
 </main>
 <footer><div class="wrap" id="foot"></div></footer>
 <div id="lb-root"></div>
+<div id="dr-root"></div>
+<div id="toast-root" aria-live="polite"></div>
 
 <script>
 (() => {
 const ITEMS = [{"i":"#23","n":"Cinderace (SHF SV17)","k":1,"p":"h23","c":"card","b":1,"r":"Rare Shiny","t":"Pokémon"},{"i":"#27","n":"Watchog (CRI 097)","k":1,"p":"h27","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#31","n":"Iono's Bellibolt ex (JTG 172)","k":1,"p":"h31","c":"card","b":1,"r":"Ultra Rare","t":"Pokémon"},{"i":"#32","n":"Appletun (SSP 211)","k":1,"p":"h32","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#33","n":"Ralts (PAF 153)","k":1,"p":"h33","c":"card","b":1,"r":"Shiny Rare","t":"Pokémon"},{"i":"#34","n":"Mewtwo (DET 12)","k":1,"p":"h34","c":"card","b":1,"r":"Ultra Rare","t":"Pokémon"},{"i":"#40","n":"Greninja BREAK (BKP 41)","k":1,"p":"h40","c":"card","b":1,"r":"Rare BREAK","t":"Pokémon"},{"i":"#44","n":"Chien-Pao ex (PAL 274)","k":1,"p":"h44","c":"card","b":1,"r":"Hyper Rare","t":"Pokémon"},{"i":"#46","n":"Blaziken (DRI 192)","k":1,"p":"h46","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#49","n":"Arcanine (DET 6)","k":1,"p":"h49","c":"card","b":1,"r":"Rare","t":"Pokémon"},{"i":"#52","n":"Metagross V (CRE 112) - DE","k":1,"p":"h52","c":"card","b":1,"r":"Rare Holo V","t":"Pokémon"},{"i":"#53","n":"Blastoise V (SWSH 101)","k":1,"p":"h53","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#55","n":"Shaymin (DRI 185)","k":1,"p":"h55","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#57","n":"Mega Starmie ex (POR 118)","k":1,"p":"h57","c":"card","b":1,"r":"Special Illustration Rare","t":"Pokémon"},{"i":"#59","n":"Mewtwo V (SWSH 223)","k":1,"p":"h59","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#62","n":"Pikachu (SLG 28) - Reverse Holo","k":1,"p":"h62","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#74","n":"Manectric (PBL 089)","k":1,"p":"h74","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#77","n":"Mega Lucario ex (MEP 033)","k":1,"p":"h77","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#79","n":"Mawile (ASC 246)","k":1,"p":"h79","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#82","n":"Pikachu (SLG 28) - Reverse Holo","k":1,"p":"h82","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#100","n":"Watchog (CRI 097)","k":1,"p":"h100","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#101","n":"Misty's Psyduck (DRI 193)","k":1,"p":"h101","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#103","n":"MRayquaza EX (ROS 76)","k":1,"p":"h103","c":"card","b":1,"r":"Rare Holo EX","t":"Pokémon"},{"i":"#104","n":"Venusaur ex (SCR 001)","k":1,"p":"h104","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#109","n":"Eevee (WP 11)","k":1,"p":"h109","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#110","n":"Eevee GX (SM 233)","k":1,"p":"h110","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#111","n":"Dark Alakazam (TR 1) - IT","k":1,"p":"h111","c":"card","b":1,"r":"Rare Holo","t":"Pokémon"},{"i":"#112","n":"Abra Lv.8 (MT 69)","k":1,"p":"h112","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#113","n":"Mew (CRZ GG10)","k":1,"p":"h113","c":"card","b":1,"r":"Trainer Gallery Rare Holo","t":"Pokémon"},{"i":"#115","n":"Pikachu (MEP 093) - Sealed","k":1,"p":"h115","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#116","n":"Pikachu (MEP 093) - Sealed","k":1,"p":"h116","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#129","n":"Eiscue ex (OBF 042) - Sealed","k":1,"p":"h129","c":"sealed","a":"https://aukro.cz/pokemon-eiscue-ex-obf-042-snowflake-sealed-129-7143263668","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#131","n":"Vanilluxe (PAR 045) - Sealed","k":1,"p":"h131","c":"sealed","a":"https://aukro.cz/pokemon-vanilluxe-par-045-snowflake-sealed-131-7143263964","b":1,"r":"Uncommon","t":"Pokémon"},{"i":"#132","n":"Articuno (xJTG 032) - Sealed","k":1,"p":"h132","c":"sealed","a":"https://aukro.cz/pokemon-articuno-jtg-032-snowflake-sealed-132-7143264003","b":1,"r":"Uncommon","t":"Pokémon"},{"i":"#134","n":"Snorunt (PAR 037) - Sealed","k":1,"p":"h134","c":"sealed","a":"https://aukro.cz/pokemon-snorunt-par-037-snowflake-sealed-134-7143264025","b":1,"r":"Common","t":"Pokémon"},{"i":"#138","n":"Iron Bundle (TWM 062) - Sealed","k":1,"p":"h138","c":"sealed","a":"https://aukro.cz/pokemon-iron-bundle-twm-062-snowflake-sealed-138-7143264209","b":1,"r":"Uncommon","t":"Pokémon"},{"i":"#140","n":"Cetoddle (PAL 053) - Sealed","k":1,"p":"h140","c":"sealed","a":"https://aukro.cz/pokemon-cetoddle-pal-053-snowflake-sealed-140-7143264221","b":1,"r":"Common","t":"Pokémon"},{"i":"#143","n":"Delibird (PAL 046) - Sealed","k":1,"p":"h143","c":"sealed","a":"https://aukro.cz/pokemon-delibird-pal-046-snowflake-sealed-143-7143264243","b":1,"r":"Common","t":"Pokémon"},{"i":"#158","n":"Pikachu (CEL 005)","k":1,"p":"h158","c":"card","b":1,"r":"Rare Holo","t":"Pokémon"},{"i":"#160","n":"Pikachu (CEL 005)","k":1,"p":"h160","c":"card","b":1,"r":"Rare Holo","t":"Pokémon"},{"i":"#165","n":"Armored Mewtwo (SM 228)","k":1,"p":"h165","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#166","n":"Mewtwo LV.X (DPPR 28)","k":1,"p":"h166","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#167","n":"Aurorus (FLI 28)","k":1,"p":"h167","c":"card","b":1,"r":"Rare Holo","t":"Pokémon"},{"i":"#169","n":"Leafeon (BW 87)","k":1,"p":"h169","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#170","n":"Bulbasaur (MEG 133)","k":1,"p":"h170","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#172","n":"Charmander (PKMTCH SV-P 242)","k":1,"p":"h172","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#173","n":"Snorlax (UNB 158)","k":1,"p":"h173","c":"card","b":1,"r":"Rare Holo","t":"Pokémon"},{"i":"#181","n":"Delibird (PAL 046) - Sealed","k":1,"p":"h181","c":"sealed","a":"https://aukro.cz/pokemon-delibird-pal-046-snowflake-sealed-181-7143264439","b":1,"r":"Common","t":"Pokémon"},{"i":"#182","n":"Delibird (PAL 046) - Sealed","k":1,"p":"h182","c":"sealed","a":"https://aukro.cz/pokemon-delibird-pal-046-snowflake-sealed-182-7143264457","b":1,"r":"Common","t":"Pokémon"},{"i":"#184","n":"Pikachu (MEW 025) - Sealed","k":1,"p":"h184","c":"sealed","a":"https://aukro.cz/pokemon-pikachu-mew-025-snowflake-sealed-184-7143264473","b":1,"r":"Common","t":"Pokémon"},{"i":"#186","n":"Eevee (MEW 133) - Sealed","k":1,"p":"h186","c":"sealed","a":"https://aukro.cz/pokemon-eevee-mew-133-snowflake-sealed-186-7143264566","b":1,"r":"Common","t":"Pokémon"},{"i":"#187","n":"Eevee (MEW 133) - Sealed","k":1,"p":"h187","c":"sealed","a":"https://aukro.cz/pokemon-eevee-mew-133-snowflake-sealed-187-7143264590","b":1,"r":"Common","t":"Pokémon"},{"i":"#188","n":"Crabominable (SCR 149) - Sealed","k":1,"p":"h188","c":"sealed","a":"https://aukro.cz/pokemon-crabominable-scr-149-snowflake-sealed-188-7143264601","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#189","n":"Crabominable (SCR 149) - Sealed","k":1,"p":"h189","c":"sealed","a":"https://aukro.cz/pokemon-crabominable-scr-149-snowflake-sealed-189-7143264707","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#194","n":"Articuno (xJTG 032) - Sealed","k":1,"p":"h194","c":"sealed","a":"https://aukro.cz/pokemon-articuno-jtg-032-snowflake-sealed-194-7143264720","b":1,"r":"Uncommon","t":"Pokémon"},{"i":"#195","n":"Articuno (xJTG 032) - Sealed","k":1,"p":"h195","c":"sealed","a":"https://aukro.cz/pokemon-articuno-jtg-032-snowflake-sealed-195-7143264736","b":1,"r":"Uncommon","t":"Pokémon"},{"i":"#196","n":"Cryogonal (SSP 047) - Sealed","k":1,"p":"h196","c":"sealed","a":"https://aukro.cz/pokemon-cryogonal-ssp-047-snowflake-sealed-196-7143264811","b":1,"r":"Common","t":"Pokémon"},{"i":"#197","n":"Cryogonal (SSP 047) - Sealed","k":1,"p":"h197","c":"sealed","a":"https://aukro.cz/pokemon-cryogonal-ssp-047-snowflake-sealed-197-7143264824","b":1,"r":"Common","t":"Pokémon"},{"i":"#199","n":"Blastoise & Piplup GX (CEC 38)","k":1,"p":"h199","c":"card","b":1,"r":"Rare Holo GX","t":"Pokémon"},{"i":"#201","n":"Pikachu (MCD16 6)","k":1,"p":"h201","c":"card","b":1,"t":"Pokémon"},{"i":"#208","n":"Pikachu (TK4 R16)","k":1,"p":"h208","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#213","n":"Victini (SVP 208)","k":1,"p":"h213","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#215","n":"Pikachu (MEP 093) - Winner Stamp","k":1,"p":"h215","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#216","n":"Pikachu (MEP 093) - Winner Stamp","k":1,"p":"h216","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#217","n":"Pikachu (MEP 093) - Sealed","k":1,"p":"h217","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#218","n":"Pikachu (MEP 093) - Sealed","k":1,"p":"h218","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#219","n":"Pikachu (MEP 093) - Sealed","k":1,"p":"h219","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#220","n":"Charizard VMAX (SHF SV107)","k":1,"p":"h220","c":"card","b":1,"r":"Rare Holo VMAX","t":"Pokémon"},{"i":"#221","n":"Pikachu V (LOR TG16)","k":1,"p":"h221","c":"card","b":1,"r":"Rare Holo V","t":"Pokémon"},{"i":"#223","n":"Magikarp & Wailord GX (SM 166)","k":1,"p":"h223","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#224","n":"Muk & Alolan Muk GX (UNB 196)","k":1,"p":"h224","c":"card","b":1,"r":"Ultra Rare","t":"Pokémon"},{"i":"#225","n":"Latias & Latios GX (TEU 113)","k":1,"p":"h225","c":"card","b":1,"r":"Rare Holo GX","t":"Pokémon"},{"i":"#226","n":"Magikarp & Wailord GX (TEU 160)","k":1,"p":"h226","c":"card","b":1,"r":"Ultra Rare","t":"Pokémon"},{"i":"#227","n":"Charizard & Braixen GX (CEC 22)","k":1,"p":"h227","c":"card","b":1,"r":"Rare Holo GX","t":"Pokémon"},{"i":"#228","n":"Mega Lopunny & Jigglypuff GX (CEC 165)","k":1,"p":"h228","c":"card","b":1,"r":"Rare Holo GX","t":"Pokémon"},{"i":"#229","n":"Arceus & Dialga & Palkia GX (CEC 220)","k":1,"p":"h229","c":"card","b":1,"r":"Ultra Rare","t":"Pokémon"},{"i":"#230","n":"Charizard ex (OBF 223)","k":1,"p":"h230","c":"card","b":1,"r":"Special Illustration Rare","t":"Pokémon"},{"i":"#231","n":"Charizard ex (OBF 223)","k":1,"p":"h231","c":"card","b":1,"r":"Special Illustration Rare","t":"Pokémon"},{"i":"#232","n":"Charizard VSTAR (SWSH 262)","k":1,"p":"h232","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#233","n":"Charizard VSTAR (SWSH 262)","k":1,"p":"h233","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#234","n":"Charizard V (SWSH 260)","k":1,"p":"h234","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#235","n":"Charizard V (SWSH 260)","k":1,"p":"h235","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#236","n":"Charizard VMAX (SWSH 261)","k":1,"p":"h236","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#237","n":"Charizard [G] LV.X (DPPR 45)","k":1,"p":"h237","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#300","n":"Ash's Pikachu (SM 113)","k":1,"p":"h300","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#302","n":"Ash's Pikachu (SM 109)","k":1,"p":"h302","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#303","n":"Pikachu (CRZ 160)","k":1,"p":"h303","c":"card","b":1,"r":"Rare Secret","t":"Pokémon"},{"i":"#304","n":"Pikachu (LOR TG05)","k":1,"p":"h304","c":"card","b":1,"r":"Trainer Gallery Rare Holo","t":"Pokémon"},{"i":"#305","n":"Pikachu (CRZ GG30)","k":1,"p":"h305","c":"card","b":1,"r":"Trainer Gallery Rare Holo","t":"Pokémon"},{"i":"#307","n":"Marill (PAL 204)","k":1,"p":"h307","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#308","n":"Piplup (CEC 239)","k":1,"p":"h308","c":"card","b":1,"r":"Rare Secret","t":"Pokémon"},{"i":"#309","n":"Pikachu (MEP 093)","k":1,"p":"h309","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#310","n":"Pikachu (MEP 093)","k":1,"p":"h310","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#311","n":"Pikachu (MEP 093)","k":1,"p":"h311","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#312","n":"Pikachu (MEP 093)","k":1,"p":"h312","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#313","n":"Mew (CRZ GG10)","k":1,"p":"h313","c":"card","b":1,"r":"Trainer Gallery Rare Holo","t":"Pokémon"},{"i":"#315","n":"Greninja Gold Star (SWSH 144)","k":1,"p":"h315","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#316","n":"Pikachu (SWSH 020)","k":1,"p":"h316","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#318","n":"Mew ex (30C 158)","k":1,"p":"h318","c":"card","b":1,"r":"Futuristic Rare","t":"Pokémon"},{"i":"#320","n":"Magneton (CBB5C 03)","k":1,"p":"h320","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#321","n":"Chimecho (CBB5C 11)","k":1,"p":"h321","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#322","n":"Snorlax (POR 063)","k":1,"p":"h322","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#323","n":"Pikachu (PGO 028) - Sealed","k":20,"p":"h323","c":"sealed","a":"https://aukro.cz/pikachu-pgo-028-sealed-7125700736","b":1,"r":"Rare Holo","t":"Pokémon"},{"i":"#378","n":"Mega Clefable ex (POR 031)","k":1,"p":"h378","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#379","n":"Mega Clefable ex (MEP 072)","k":1,"p":"h379","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#380","n":"Mega Greninja ex (CRI 022)","k":1,"p":"h380","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#381","n":"Mega Greninja ex (MEP 081)","k":1,"p":"h381","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#382","n":"Mega Greninja ex (MEP 081)","k":1,"p":"h382","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#383","n":"Mega Zeraora ex (PBL 027)","k":1,"p":"h383","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#384","n":"Mega Zeraora ex (PBL 027)","k":1,"p":"h384","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#385","n":"Mega Zeraora ex (PBL 027)","k":1,"p":"h385","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#386","n":"Mega Zeraora ex (PBL 027)","k":1,"p":"h386","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#387","n":"Mega Starmie ex (POR 021)","k":1,"p":"h387","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#388","n":"Mega Delphox ex (PBL 008)","k":1,"p":"h388","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#389","n":"Mega Gallade ex (CRI 048)","k":1,"p":"h389","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#390","n":"Mega Excadrill ex (PBL 065)","k":1,"p":"h390","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#391","n":"Mega Emboar ex (MEP 035)","k":1,"p":"h391","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#392","n":"Mega Chandelure ex (PBL 038)","k":1,"p":"h392","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#393","n":"Regirock ex (ASC 107)","k":1,"p":"h393","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#394","n":"Regirock ex (ASC 107)","k":1,"p":"h394","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#395","n":"Gourgeist ex (CRI 041)","k":1,"p":"h395","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#396","n":"Rampardos ex (PBL 045)","k":1,"p":"h396","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#397","n":"Rampardos ex (PBL 045)","k":1,"p":"h397","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#398","n":"Rampardos ex (PBL 045)","k":1,"p":"h398","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#399","n":"Empoleon ex (PFL 070)","k":1,"p":"h399","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#400","n":"Beedrill ex (CRI 003)","k":1,"p":"h400","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#401","n":"Marnie's Grimmsnarl ex (DRI 136)","k":1,"p":"h401","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#402","n":"Morpeko ex (PBL 055)","k":1,"p":"h402","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#403","n":"Morpeko ex (PBL 055)","k":1,"p":"h403","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#404","n":"Lurantis ex (PBL 004)","k":1,"p":"h404","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#405","n":"Gourgeist ex (CRI 041)","k":1,"p":"h405","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#406","n":"Krookodile ex (CRI 055)","k":1,"p":"h406","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#407","n":"Yveltal ex (POR 053)","k":1,"p":"h407","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#408","n":"Charmeleon (MEP 079)","k":1,"p":"h408","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#409","n":"Flareon (SVP 167)","k":1,"p":"h409","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#410","n":"Totodile (ASC 041)","k":1,"p":"h410","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#411","n":"Tepig (ASC 029)","k":1,"p":"h411","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#412","n":"Chikorita (ASC 008)","k":1,"p":"h412","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#413","n":"Tate & Liza's Training (DLR 130)","k":1,"p":"h413","c":"card","a":"https://aukro.cz/pokemon-tate-liza-s-training-dlr-130-413-7143164662","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#414","n":"Pokémon Catcher (DLR 129)","k":1,"p":"h414","c":"card","a":"https://aukro.cz/pokemon-catcher-dlr-129-414-7143164894","b":1,"r":"Ultra Rare","t":"Item"},{"i":"#415","n":"Umbreon ex (30C 092)","k":1,"p":"h415","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#416","n":"Pikachu (30C 030)","k":1,"p":"h416","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#417","n":"Pikachu (30C 028)","k":1,"p":"h417","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#418","n":"Pikachu (30C 027)","k":1,"p":"h418","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#419","n":"Pikachu (30C 050)","k":1,"p":"h419","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#420","n":"Pikachu (30C 032)","k":1,"p":"h420","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#421","n":"Pikachu (30C 047)","k":1,"p":"h421","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#422","n":"Pikachu (30C 038)","k":1,"p":"h422","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#423","n":"Pikachu (30C 039)","k":1,"p":"h423","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#424","n":"Pikachu (30C 036)","k":1,"p":"h424","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#425","n":"Pikachu (30C 044)","k":1,"p":"h425","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#426","n":"Pikachu (EVO 35)","k":1,"p":"h426","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#427","n":"Pikachu (LOR 052)","k":1,"p":"h427","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#428","n":"Pikachu (CEC 066)","k":1,"p":"h428","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#429","n":"Flying Pikachu VMAX (CEL 007)","k":1,"p":"h429","c":"card","a":"https://aukro.cz/pokemon-flying-pikachu-vmax-cel-007-429-7143264842","b":1,"r":"Rare Holo VMAX","t":"Pokémon"},{"i":"#430","n":"Pikachu (SWSH 234)","k":1,"p":"h430","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#431","n":"Pikachu V (SWSH 061)","k":1,"p":"h431","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#432","n":"Pikachu (SM 183)","k":1,"p":"h432","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#433","n":"Pikachu (SLG 28)","k":1,"p":"h433","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#434","n":"Pikachu (SWSH 039)","k":1,"p":"h434","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#435","n":"Pikachu (SM 206)","k":1,"p":"h435","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#436","n":"Pikachu (SM 227)","k":1,"p":"h436","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#437","n":"Pikachu ex (MEP 109)","k":1,"p":"h437","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#438","n":"Mewtwo ex (30C 157)","k":1,"p":"h438","c":"card","b":1,"r":"Futuristic Rare","t":"Pokémon"},{"i":"#439","n":"Mega Lopunny ex (PFL 115)","k":1,"p":"h439","c":"card","b":1,"r":"Ultra Rare","t":"Pokémon"},{"i":"#440","n":"Espeon ex (30C 070)","k":1,"p":"h440","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#441","n":"Rotom ex (PFL 029)","k":1,"p":"h441","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#442","n":"Pikachu (30C 040)","k":1,"p":"h442","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#443","n":"Pikachu (30C 027)","k":1,"p":"h443","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#444","n":"Pikachu (30C 024)","k":1,"p":"h444","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#445","n":"Pikachu (30C 052)","k":1,"p":"h445","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#446","n":"Pikachu (30C 030)","k":1,"p":"h446","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#447","n":"Pikachu (30C 046)","k":1,"p":"h447","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#448","n":"Pikachu (30C 025)","k":1,"p":"h448","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#449","n":"Pikachu (30C 035)","k":1,"p":"h449","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#450","n":"Pikachu (30C 047)","k":1,"p":"h450","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#451","n":"Pikachu (30C 043)","k":1,"p":"h451","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#452","n":"Pikachu (30C 039)","k":1,"p":"h452","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#453","n":"Pikachu (30C 036)","k":1,"p":"h453","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#454","n":"Pikachu (30C 043)","k":1,"p":"h454","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#455","n":"Pikachu (30C 049)","k":1,"p":"h455","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#456","n":"Pikachu (30C 048)","k":1,"p":"h456","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#457","n":"Zweilous (WHT 066) Reverse Holo","k":1,"p":"h457","c":"card","b":1,"r":"Common","t":"Pokémon"},{"i":"#458","n":"Fomantis (PBL 085)","k":1,"p":"h458","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#459","n":"Zarude (MEP 088)","k":1,"p":"h459","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#460","n":"Pikachu ex (30C 054)","k":1,"p":"h460","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#461","n":"Pikachu (30C 038)","k":1,"p":"h461","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#462","n":"Pikachu (30C 035)","k":1,"p":"h462","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#463","n":"Pikachu (30C 040)","k":1,"p":"h463","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#464","n":"Pikachu (30C 033)","k":1,"p":"h464","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#465","n":"Pikachu (30C 050)","k":1,"p":"h465","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#466","n":"Pikachu (30C 044)","k":1,"p":"h466","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#467","n":"Pikachu (30C 052)","k":1,"p":"h467","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#468","n":"Articuno (30C 132)","k":1,"p":"h468","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#469","n":"Zapdos (30C 133)","k":1,"p":"h469","c":"card","b":1,"r":"Illustration Rare","t":"Pokémon"},{"i":"#470","n":"Pikachu ex (30C 054)","k":1,"p":"h470","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#471","n":"Pikachu ex (30C 053)","k":1,"p":"h471","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#472","n":"Mew ex (30C 066)","k":1,"p":"h472","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#473","n":"Umbreon ex (30C 092)","k":1,"p":"h473","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#474","n":"Fuecoco ex (30C 015)","k":1,"p":"h474","c":"card","b":1,"r":"Double Rare","t":"Pokémon"},{"i":"#475","n":"Greninja ex (MEP 099)","k":1,"p":"h475","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#476","n":"Sylveon ex (MEP 100)","k":1,"p":"h476","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#477","n":"Pikachu (30C 036)","k":1,"p":"h477","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#478","n":"Pikachu (30C 027)","k":1,"p":"h478","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#479","n":"Pikachu (30C 038)","k":1,"p":"h479","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#480","n":"Pikachu (30C 052)","k":1,"p":"h480","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#481","n":"Pikachu (30C 028)","k":1,"p":"h481","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#482","n":"Pikachu (30C 030)","k":1,"p":"h482","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#483","n":"Pikachu (30C 032)","k":1,"p":"h483","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#484","n":"Pikachu (30C 051)","k":1,"p":"h484","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#485","n":"Pikachu (30C 029)","k":1,"p":"h485","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#486","n":"Pikachu (30C 034)","k":1,"p":"h486","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#487","n":"Pikachu (30C 049)","k":1,"p":"h487","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#488","n":"Pikachu (30C 043)","k":1,"p":"h488","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#489","n":"Pikachu (30C 023)","k":1,"p":"h489","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#490","n":"Pikachu (30C 044)","k":1,"p":"h490","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#491","n":"Pikachu (30C 024)","k":1,"p":"h491","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#492","n":"Moltres (MEP 096)","k":1,"p":"h492","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#493","n":"Articuno (MEP 097)","k":1,"p":"h493","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#494","n":"Zapdos (MEP 098)","k":1,"p":"h494","c":"card","b":1,"r":"Promo","t":"Pokémon"},{"i":"#495","n":"Harlequin (WHT 163)","k":1,"p":"h495","c":"card","a":"https://aukro.cz/pokemon-harlequin-wht-163-495-7143164947","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#496","n":"Professor's Research (SWSH 152)","k":1,"p":"h496","c":"card","a":"https://aukro.cz/pokemon-professor-s-research-swsh-152-496-7143165067","b":1,"r":"Promo","t":"Supporter"},{"i":"#497","n":"Professor Sada's Vitality (PAR 239)","k":1,"p":"h497","c":"card","a":"https://aukro.cz/pokemon-professor-sada-s-vitality-par-239-497-7143165100","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#498","n":"Professor's Research (CEL 024)","k":1,"p":"h498","c":"card","a":"https://aukro.cz/pokemon-professor-s-research-cel-024-498-7143165155","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#499","n":"Professor's Research (PGO 078)","k":1,"p":"h499","c":"card","a":"https://aukro.cz/pokemon-professor-s-research-pgo-078-499-7143165177","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#500","n":"Professor's Research (SVI 241)","k":1,"p":"h500","c":"card","a":"https://aukro.cz/pokemon-professor-s-research-svi-241-500-7143165195","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#501","n":"Team Star Grunt (SVI 242)","k":1,"p":"h501","c":"card","a":"https://aukro.cz/pokemon-team-star-grunt-svi-242-501-7143165389","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#502","n":"Paldean Student (PAF 231)","k":1,"p":"h502","c":"card","a":"https://aukro.cz/pokemon-paldean-student-paf-231-502-7143165442","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#503","n":"Poppy (OBF 220)","k":1,"p":"h503","c":"card","a":"https://aukro.cz/pokemon-poppy-obf-220-503-7143165493","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#504","n":"Geeta (OBF 226)","k":1,"p":"h504","c":"card","a":"https://aukro.cz/pokemon-geeta-obf-226-504-7143165649","b":1,"r":"Special Illustration Rare","t":"Supporter"},{"i":"#505","n":"Nemona (PAF 229)","k":1,"p":"h505","c":"card","a":"https://aukro.cz/pokemon-nemona-paf-229-505-7143165670","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#506","n":"Rika (PAR 241)","k":1,"p":"h506","c":"card","a":"https://aukro.cz/pokemon-rika-par-241-506-7143165701","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#507","n":"Blanche (SWSH 227)","k":1,"p":"h507","c":"card","a":"https://aukro.cz/pokemon-blanche-swsh-227-507-7143165778","b":1,"r":"Promo","t":"Supporter"},{"i":"#508","n":"Blanche (SWSH 227)","k":1,"p":"h508","c":"card","a":"https://aukro.cz/pokemon-blanche-swsh-227-508-7143165800","b":1,"r":"Promo","t":"Supporter"},{"i":"#509","n":"Daisy's Help (MEW 195)","k":1,"p":"h509","c":"card","a":"https://aukro.cz/pokemon-daisy-s-help-mew-195-509-7143165819","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#510","n":"Daisy's Help (MEW 195)","k":1,"p":"h510","c":"card","a":"https://aukro.cz/pokemon-daisy-s-help-mew-195-510-7143165889","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#511","n":"Colress's Tenacity (SFA 087)","k":1,"p":"h511","c":"card","a":"https://aukro.cz/pokemon-colress-s-tenacity-sfa-087-511-7143165925","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#512","n":"Raihan (SIT TG27)","k":1,"p":"h512","c":"card","a":"https://aukro.cz/pokemon-raihan-sit-tg27-512-7143165944","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#513","n":"Cyllene (ASR 183)","k":1,"p":"h513","c":"card","a":"https://aukro.cz/pokemon-cyllene-asr-183-513-7143166036","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#514","n":"Saguaro (PAL 255)","k":1,"p":"h514","c":"card","a":"https://aukro.cz/pokemon-saguaro-pal-255-514-7143166063","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#515","n":"Single Strike Style Mustard (BRS TG28)","k":1,"p":"h515","c":"card","a":"https://aukro.cz/pokemon-single-strike-style-mustard-brs-tg28-515-7143166111","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#516","n":"Kofu (SCR 165)","k":1,"p":"h516","c":"card","a":"https://aukro.cz/pokemon-kofu-scr-165-516-7143166172","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#517","n":"Tarragon (POR 116)","k":1,"p":"h517","c":"card","a":"https://aukro.cz/pokemon-tarragon-por-116-517-7143166202","b":1,"r":"Ultra Rare","t":"Supporter"},{"i":"#518","n":"Fuecoco (SVP 192) - Sealed","k":9,"p":"h518","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#522","n":"Eevee V (378/S-P) - Sealed","k":1,"p":"h522","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#524","n":"Celebration Fanfare (374/S-P) - Sealed","k":1,"p":"h524","c":"sealed","b":1,"r":"Promo","t":"Item"},{"i":"#525","n":"Pikachu V (377/S-P) - Sealed","k":1,"p":"h525","c":"sealed","b":1,"r":"Promo","t":"Pokémon"},{"i":"#528","n":"Pikachu (30C 023)","k":1,"p":"h528","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#529","n":"Pikachu (30C 023)","k":1,"p":"h529","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#530","n":"Pikachu (30C 023)","k":1,"p":"h530","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#531","n":"Pikachu (30C 024)","k":1,"p":"h531","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#532","n":"Pikachu (30C 025)","k":1,"p":"h532","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#533","n":"Pikachu (30C 025)","k":1,"p":"h533","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#534","n":"Pikachu (30C 028)","k":1,"p":"h534","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#535","n":"Pikachu (30C 028)","k":1,"p":"h535","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#536","n":"Pikachu (30C 029)","k":1,"p":"h536","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#537","n":"Pikachu (30C 029)","k":1,"p":"h537","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#538","n":"Pikachu (30C 030)","k":1,"p":"h538","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#539","n":"Pikachu (30C 030)","k":1,"p":"h539","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#540","n":"Pikachu (30C 031)","k":1,"p":"h540","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#541","n":"Pikachu (30C 031)","k":1,"p":"h541","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#542","n":"Pikachu (30C 031)","k":1,"p":"h542","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#543","n":"Pikachu (30C 032)","k":1,"p":"h543","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#544","n":"Pikachu (30C 032)","k":1,"p":"h544","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#545","n":"Pikachu (30C 033)","k":1,"p":"h545","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#546","n":"Pikachu (30C 033)","k":1,"p":"h546","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#547","n":"Pikachu (30C 034)","k":1,"p":"h547","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#548","n":"Pikachu (30C 034)","k":1,"p":"h548","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#549","n":"Pikachu (30C 034)","k":1,"p":"h549","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#550","n":"Pikachu (30C 035)","k":1,"p":"h550","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#551","n":"Pikachu (30C 035)","k":1,"p":"h551","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#552","n":"Pikachu (30C 035)","k":1,"p":"h552","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#553","n":"Pikachu (30C 036)","k":1,"p":"h553","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#554","n":"Pikachu (30C 036)","k":1,"p":"h554","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#555","n":"Pikachu (30C 036)","k":1,"p":"h555","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#556","n":"Pikachu (30C 036)","k":1,"p":"h556","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#557","n":"Pikachu (30C 039)","k":1,"p":"h557","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#558","n":"Pikachu (30C 039)","k":1,"p":"h558","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#559","n":"Pikachu (30C 039)","k":1,"p":"h559","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#560","n":"Pikachu (30C 039)","k":1,"p":"h560","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#561","n":"Pikachu (30C 039)","k":1,"p":"h561","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#562","n":"Pikachu (30C 041)","k":1,"p":"h562","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#563","n":"Pikachu (30C 041)","k":1,"p":"h563","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#564","n":"Pikachu (30C 041)","k":1,"p":"h564","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#565","n":"Pikachu (30C 042)","k":1,"p":"h565","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#566","n":"Pikachu (30C 043)","k":1,"p":"h566","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#567","n":"Pikachu (30C 043)","k":1,"p":"h567","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#568","n":"Pikachu (30C 043)","k":1,"p":"h568","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#569","n":"Pikachu (30C 043)","k":1,"p":"h569","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#570","n":"Pikachu (30C 044)","k":1,"p":"h570","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#571","n":"Pikachu (30C 044)","k":1,"p":"h571","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#572","n":"Pikachu (30C 044)","k":1,"p":"h572","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#573","n":"Pikachu (30C 044)","k":1,"p":"h573","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#574","n":"Pikachu (30C 045)","k":1,"p":"h574","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#575","n":"Pikachu (30C 047)","k":1,"p":"h575","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#576","n":"Pikachu (30C 048)","k":1,"p":"h576","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#577","n":"Pikachu (30C 048)","k":1,"p":"h577","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#578","n":"Pikachu (30C 049)","k":1,"p":"h578","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#579","n":"Pikachu (30C 049)","k":1,"p":"h579","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#580","n":"Pikachu (30C 049)","k":1,"p":"h580","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#581","n":"Pikachu (30C 050)","k":1,"p":"h581","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#582","n":"Pikachu (30C 050)","k":1,"p":"h582","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#583","n":"Pikachu (30C 050)","k":1,"p":"h583","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#584","n":"Pikachu (30C 051)","k":1,"p":"h584","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#585","n":"Pikachu (30C 051)","k":1,"p":"h585","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#586","n":"Pikachu (30C 051)","k":1,"p":"h586","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#587","n":"Pikachu (30C 051)","k":1,"p":"h587","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"#588","n":"Pikachu (30C 052)","k":1,"p":"h588","c":"card","b":1,"r":"Pikachu Rare","t":"Pokémon"},{"i":"##2","n":"Kleavor VSTAR (SWSH 249) - Oversized, Jumbo","k":2,"p":"hh2","c":"jumbo","a":"https://aukro.cz/pokemon-kleavor-vstar-swsh249-jumbo-2-7141498691","b":1},{"i":"##3","n":"Houndstone ex (SVP 162) - Oversized, Jumbo","k":7,"p":"hh3","c":"jumbo","a":"https://aukro.cz/pokemon-houndstone-ex-svp162-jumbo-3-7141498682","b":1},{"i":"##4","n":"Cyclizar ex (SVP 018) - Oversized, Jumbo","k":3,"p":"hh4","c":"jumbo","a":"https://aukro.cz/pokemon-cyclizar-ex-svp018-jumbo-4-7141498685","b":1},{"i":"##5","n":"Pokémon oficiální časopis 1/2026","k":2,"p":"hh5","c":"mag","a":"https://aukro.cz/pokemon-oficialni-casopis-01-2026-novy-nerozbaleny-5-7140859811","b":1},{"i":"##7","n":"Pokémon oficiální časopis 3/2026","k":37,"p":"hh7","c":"mag","a":"https://aukro.cz/pokemon-oficialni-casopis-03-2026-novy-nerozbaleny-7-7140860072","b":1},{"i":"##8","n":"Pokémon oficiální časopis 5/2025","k":1,"p":"hh8","c":"mag","a":"https://aukro.cz/pokemon-oficialni-casopis-05-2025-novy-nerozbaleny-8-7140860209","b":1},{"i":"##9","n":"Pokémon oficiální časopis 6/2025","k":18,"p":"hh9","c":"mag","a":"https://aukro.cz/pokemon-oficialni-casopis-06-2025-novy-nerozbaleny-9-7140860393","b":1},{"i":"##13","n":"Pikachu V (VIV 43) - Oversized, Jumbo, Sealed","k":202,"p":"hh13","c":"jumbo","a":"https://aukro.cz/pikachu-v-viv-43-oversized-jumbo-sealed-7125698129","b":1},{"i":"##14","n":"Terapagos & Friends Promo - Oversized, Jumbo, Sealed","k":3,"p":"hh14","c":"jumbo","a":"https://aukro.cz/pokemon-terapagos-friends-jumbo-sealed-14-7141498673"},{"i":"##15","n":"Toxtricity (70) - Oversized, Jumbo, Sealed","k":40,"p":"hh15","c":"jumbo","a":"https://aukro.cz/pokemon-toxtricity-070-jumbo-sealed-15-7141498657"},{"i":"##16","n":"Pokémon oficiální časopis 5/2026","k":23,"p":"hh16","c":"mag","a":"https://aukro.cz/pokemon-oficialni-casopis-05-2026-nerozbaleny-16-7139970834","b":1},{"i":"##17","n":"Pokémon oficiální časopis 4/2026","k":53,"p":"hh17","c":"mag","a":"https://aukro.cz/pokemon-oficialni-casopis-04-2026-novy-nerozbaleny-17-7139971137","b":1},{"i":"##18","n":"Chien-Pao (61) - Oversized, Jumbo, Sealed","k":3,"p":"hh18","c":"jumbo","a":"https://aukro.cz/pokemon-chien-pao-061-jumbo-sealed-18-7141498671","b":1},{"i":"####1","n":"Metagross Lv.68 (SV 7) - Cracked Ice - PSA 8","k":1,"p":"hhhh1","c":"graded","b":1},{"i":"####2","n":"Misty (GH 102) - CGC 8.5","k":1,"p":"hhhh2","c":"graded","b":1},{"i":"####3","n":"Starmie (xsv2a 121) - Master Ball Reverse Holo - PSA 9","k":1,"p":"hhhh3","c":"graded","b":1},{"i":"#####1","n":"Sticker Bulbasaur","k":1,"p":"hhhhh1","c":"sticker","a":"https://aukro.cz/pokemon-sticker-bulbasaur-7139765759","b":1},{"i":"#####2","n":"Sticker Palkia","k":1,"p":"hhhhh2","c":"sticker","a":"https://aukro.cz/pokemon-sticker-palkia-7139765761","b":1},{"i":"#####3","n":"Sticker Mewtwo","k":1,"p":"hhhhh3","c":"sticker","a":"https://aukro.cz/pokemon-sticker-mewtwo-7139765762","b":1},{"i":"#####4","n":"Sticker Dialga","k":1,"p":"hhhhh4","c":"sticker","a":"https://aukro.cz/pokemon-sticker-dialga-7139765763","b":1},{"i":"#####5","n":"Sticker Articuno","k":2,"p":"hhhhh5","c":"sticker","a":"https://aukro.cz/pokemon-sticker-articuno-5-7140880965"},{"i":"#####6","n":"Sticker Slowbro","k":2,"p":"hhhhh6","c":"sticker","a":"https://aukro.cz/pokemon-sticker-slowbro-6-7140881126"},{"i":"#####7","n":"Sticker Moltres","k":4,"p":"hhhhh7","c":"sticker","a":"https://aukro.cz/pokemon-sticker-moltres-7-7140881243"},{"i":"#####8","n":"Sticker Zapdos","k":5,"p":"hhhhh8","c":"sticker","a":"https://aukro.cz/pokemon-sticker-zapdos-8-7140881403"},{"i":"#####9","n":"Sticker Ninetales","k":1,"p":"hhhhh9","c":"sticker","a":"https://aukro.cz/pokemon-sticker-ninetales-9-7140881479"},{"i":"#####10","n":"Sticker Charmeleon","k":2,"p":"hhhhh10","c":"sticker","a":"https://aukro.cz/pokemon-sticker-charmeleon-10-7140881639"},{"i":"#####11","n":"Sticker Psyduck","k":1,"p":"hhhhh11","c":"sticker","a":"https://aukro.cz/pokemon-sticker-psyduck-11-7140881802"},{"i":"#####12","n":"Sticker Pidgeot","k":4,"p":"hhhhh12","c":"sticker","a":"https://aukro.cz/pokemon-sticker-pidgeot-12-7140882028"},{"i":"#####13","n":"Sticker Gyarados","k":5,"p":"hhhhh13","c":"sticker","a":"https://aukro.cz/pokemon-sticker-gyarados-13-7140882163"},{"i":"#####14","n":"Sticker Dragonite","k":2,"p":"hhhhh14","c":"sticker","a":"https://aukro.cz/pokemon-sticker-dragonite-14-7140882270"},{"i":"######1","n":"Funko POP! Captain Marvel - Avengers #459","k":10,"p":"hhhhhh1","c":"funko","a":"https://aukro.cz/pop-captain-marvel-avengers-459-7139790235","b":1},{"i":"######2","n":"Funko POP! Thor - Avengers Endgame #452","k":10,"p":"hhhhhh2","c":"funko","a":"https://aukro.cz/funko-pop-avengers-endgame-thor-452-7139790236","b":1},{"i":"######3","n":"Funko POP! Tony Stark - Avengers #449","k":10,"p":"hhhhhh3","c":"funko","a":"https://aukro.cz/pop-tony-stark-avengers-449-7139790237","b":1},{"i":"######4","n":"Funko POP! Captain America - Avengers #450","k":10,"p":"hhhhhh4","c":"funko","a":"https://aukro.cz/pop-captain-america-avengers-450-7139790239","b":1},{"i":"######5","n":"Funko POP! Deadpool First Appearance - Marvel 80th Anniversary #546","k":29,"p":"hhhhhh5","c":"funko","a":"https://aukro.cz/funko-pop-546-marvel-80th-anniversary-deadpool-first-appearance-7139790238","b":1},{"i":"######6","n":"Funko POP! Elsa - Disney Frozen II #581","k":10,"p":"hhhhhh6","c":"funko","a":"https://aukro.cz/pop-elsa-disney-frozen-ii-581-7139790240","b":1},{"i":"######7","n":"Funko POP! Anna - Disney Frozen II #582","k":10,"p":"hhhhhh7","c":"funko","a":"https://aukro.cz/pop-anna-disney-frozen-ii-582-7139790241","b":1}];
 const UPDATED='28. 11. 2026';
 const CATS = [['all','Vše'],['aukro','Na Aukru'],['card','Karty'],['sealed','Sealed promo'],['jumbo','Jumbo'],['mag','Časopisy'],['box','Boxy a bundly'],['graded','Gradované'],['sticker','Samolepky'],['funko','Funko POP']];
+
+/* ---------- edice: kód z názvu karty -> plný název + datum vydání (pro řazení) ---------- */
+const SETS = {
+  DLR:['Delta Reign','2026-11'], '30C':['30th Celebration','2026-09'], PBL:['Pitch Black','2026-07'], CRI:['Chaos Rising','2026-05'],
+  POR:['Perfect Order','2026-03'], ASC:['Ascended Heroes','2026-01'], PFL:['Phantasmal Flames','2025-11'], MEG:['Mega Evolution','2025-09'],
+  MEP:['Mega Evolution Promo','2025-09'], WHT:['White Flare','2025-07'], BLK:['Black Bolt','2025-07'], DRI:['Destined Rivals','2025-05'],
+  JTG:['Journey Together','2025-03'], PRE:['Prismatic Evolutions','2025-01'], SSP:['Surging Sparks','2024-11'], SCR:['Stellar Crown','2024-09'],
+  SFA:['Shrouded Fable','2024-08'], TWM:['Twilight Masquerade','2024-05'], TEF:['Temporal Forces','2024-03'], PAF:['Paldean Fates','2024-01'],
+  PAR:['Paradox Rift','2023-11'], MEW:['151','2023-09'], SV2A:['151 (japonská)','2023-06'], OBF:['Obsidian Flames','2023-08'], PAL:['Paldea Evolved','2023-06'],
+  SVI:['Scarlet & Violet','2023-03'], SVP:['Scarlet & Violet Promo','2023-01'], PKMTCH:['Scarlet & Violet Promo (japonská)','2023-01'],
+  CRZ:['Crown Zenith','2023-01'], SIT:['Silver Tempest','2022-11'], LOR:['Lost Origin','2022-09'], PGO:['Pokémon GO','2022-07'],
+  ASR:['Astral Radiance','2022-05'], BRS:['Brilliant Stars','2022-02'], FST:['Fusion Strike','2021-11'], CEL:['Celebrations','2021-10'],
+  EVS:['Evolving Skies','2021-08'], CRE:['Chilling Reign','2021-06'], BST:['Battle Styles','2021-03'], SHF:['Shining Fates','2021-02'],
+  VIV:['Vivid Voltage','2020-11'], DAA:['Darkness Ablaze','2020-08'], SWSH:['Sword & Shield Promo','2019-11'], CEC:['Cosmic Eclipse','2019-11'],
+  UNB:['Unbroken Bonds','2019-05'], DET:['Detective Pikachu','2019-04'], TEU:['Team Up','2019-02'], SLG:['Shining Legends','2017-10'],
+  SM:['Sun & Moon Promo','2017-02'], EVO:['Evolutions','2016-11'], MCD16:["McDonald's 2016",'2016-08'], BKP:['BREAKpoint','2016-02'],
+  ROS:['Roaring Skies','2015-05'], FLI:['Flashfire','2014-05'], BW:['Black & White Promo','2011-03'], SV:['Supreme Victors','2009-08'],
+  DPPR:['Diamond & Pearl Promo','2007-05'], MT:['Mysterious Treasures','2007-08'], GH:['Gym Heroes','2000-08'], TR:['Team Rocket','2000-04'],
+  WP:['Wizards Promo','1999-07']
+};
+/* vzácnost: pořadí od nejběžnější + barva */
+const RAR = [
+  ['Common','#8b93a7'],['Uncommon','#7fb5a8'],['Rare','#6fa8dc'],['Rare Holo','#5b9bff'],['Rare Holo EX','#4f86f7'],['Rare BREAK','#4f86f7'],
+  ['Rare Holo GX','#4f86f7'],['Rare Holo V','#4f86f7'],['Rare Holo VMAX','#4f86f7'],['Double Rare','#8299ff'],['Shiny Rare','#a98bff'],
+  ['Trainer Gallery Rare Holo','#b98bff'],['Illustration Rare','#c77dff'],['Ultra Rare','#e07bd6'],['Rare Secret','#f08aa8'],
+  ['Special Illustration Rare','#ff8a7a'],['Hyper Rare','#f0c43a'],['Futuristic Rare','#4fd6e0'],['Pikachu Rare','#ffd84d'],['Promo','#2fbfa8']
+];
+const RAR_ALIAS = {'Rare Shiny':'Shiny Rare'};
+const RAR_IDX = Object.fromEntries(RAR.map(([r],k)=>[r,k]));
+const RAR_COL = Object.fromEntries(RAR);
+const rarOf = i => i.r ? (RAR_ALIAS[i.r] || i.r) : '';
+/* tier for "nejvzácnější" sorting (Promo/Pikachu Rare jsou zvláštní kategorie) */
+const RAR_RANK = {'Common':1,'Uncommon':2,'Rare':3,'Rare Holo':4,'Promo':4,'Pikachu Rare':4,'Rare Holo EX':5,'Rare BREAK':5,'Rare Holo GX':5,'Rare Holo V':5,'Rare Holo VMAX':6,'Double Rare':6,'Shiny Rare':7,'Trainer Gallery Rare Holo':7,'Illustration Rare':8,'Ultra Rare':8,'Rare Secret':9,'Futuristic Rare':9,'Special Illustration Rare':10,'Hyper Rare':11};
+
+function parseSet(n){
+  const m = String(n).match(/\(([^()]+)\)/); if (!m) return null;
+  const parts = m[1].trim().split(/\s+/); if (parts.length < 2) return null;
+  let code = parts[0].toUpperCase(), num = parts.slice(1).join(' ');
+  if (!SETS[code] && /^X/.test(code) && SETS[code.slice(1)]) code = code.slice(1);
+  if (code === 'PKMTCH') num = num.replace(/^SV-P\s*/i,'');
+  return { code, num };
+}
+for (const i of ITEMS){
+  const s = parseSet(i.n);
+  i._set = s ? s.code : ''; i._num = s ? s.num : '';
+  i._setName = s ? (SETS[s.code] ? SETS[s.code][0] : s.code) : '';
+  i._date = s && SETS[s.code] ? SETS[s.code][1] : '';
+  i._r = rarOf(i);
+  i._idn = parseInt(String(i.i).replace(/\D/g,''),10) || 0;
+}
+const HAS_PRICE = ITEMS.some(i => typeof i.pr === 'number');
+
+/* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const ks = n => n + ' ks';
+const kc = n => n.toLocaleString('cs-CZ') + ' Kč';
 const SHOP_URL = 'https://ticd712-gif.github.io/Inventory/';
+const FB_URL = 'https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr';
 const slug = i => i.i.replace(/#/g,'h');
 const TH = /github\.io$/.test(location.hostname) ? '-t' : '';
-function copyText(t, btn){
-  const done = () => { const o = btn.textContent; btn.textContent = 'Zkopírováno'; setTimeout(()=>btn.textContent=o, 1600); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, ()=>fallback());
-  else fallback();
-  function fallback(){ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){} ta.remove(); }
+const byKey = Object.fromEntries(ITEMS.map(i=>[i.i,i]));
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+function toast(t){ const r=$('#toast-root'); r.innerHTML=`<div class="toast">${esc(t)}</div>`; clearTimeout(toast.t); toast.t=setTimeout(()=>r.innerHTML='',1800); }
+function copyText(t, done){
+  const ok = () => done && done();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+  function fallback(){ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){} ta.remove(); }
 }
-let cat = 'all', shown = [];
 const TYP_L = {'Pokémon':'Pokémon','Supporter':'Trenér · Supporter','Item':'Trenér · Item','Stadium':'Trenér · Stadium','Tool':'Trenér · Tool','Trainer':'Trenér','Energy':'Energie'};
 const typL = t => TYP_L[t] || t;
-function fillSel(el, key, label, lab){
-  const cur = el.value; const m = new Map();
-  for (const i of ITEMS){ const v = i[key]; if (v) m.set(v,(m.get(v)||0)+1); }
-  if (key==='t'){ const n = ITEMS.filter(i=>i.t && i.t!=='Pokémon').length; if (n) m.set('__tr', n); }
-  const opts=[...m.entries()].sort((a,b)=>b[1]-a[1]);
-  el.innerHTML = `<option value="">${label}</option>` + opts.map(([v,n])=>`<option value="${esc(v)}">${esc(v==='__tr'?'Všichni trenéři':lab(v))} (${n})</option>`).join('');
-  el.value = m.has(cur)?cur:''; el.hidden = !opts.length;
+
+/* ---------- state (filters live in the URL query so a filtered view can be shared) ---------- */
+const st = { cat:'all', set:'', typ:'', rar:new Set(), sort:'new', q:'' };
+let cart = (store.get('dshop-cart', []) || []).filter(k => byKey[k]);
+const PAGE = 60; let limit = PAGE, shown = [];
+(function readUrl(){
+  const p = new URLSearchParams(location.search);
+  if (p.get('kat')) st.cat = p.get('kat');
+  if (p.get('edice')) st.set = p.get('edice').toUpperCase();
+  if (p.get('typ')) st.typ = p.get('typ');
+  if (p.get('vzacnost')) p.get('vzacnost').split(',').forEach(r=>r && st.rar.add(r));
+  if (p.get('razeni')) st.sort = p.get('razeni');
+  if (p.get('q')) { $('#q').value = p.get('q'); st.q = norm(p.get('q')); }
+})();
+function writeUrl(){
+  const p = new URLSearchParams();
+  if (st.cat!=='all') p.set('kat',st.cat); if (st.set) p.set('edice',st.set); if (st.typ) p.set('typ',st.typ);
+  if (st.rar.size) p.set('vzacnost',[...st.rar].join(',')); if (st.sort!=='new') p.set('razeni',st.sort); if (st.q) p.set('q',st.q);
+  const qs = p.toString();
+  try{ history.replaceState(null,'',location.pathname + (qs?'?'+qs:'') + location.hash); }catch(e){}
 }
+
+/* ---------- static bits ---------- */
 const pieces = ITEMS.reduce((a,i)=>a+i.k,0);
-$('#meta').innerHTML = `<span class="tag"><b>${ITEMS.length}</b> položek</span><span class="tag"><b>${pieces.toLocaleString('cs-CZ')}</b> kusů</span><span class="tag">Aktualizováno ${esc(UPDATED)}</span>`;
+const nSets = new Set(ITEMS.map(i=>i._set).filter(Boolean)).size;
+$('#kicker').textContent = `${ITEMS.length} položek skladem`;
+$('#meta').innerHTML = `<span class="tag"><b>${ITEMS.length}</b> položek</span><span class="tag"><b>${pieces.toLocaleString('cs-CZ')}</b> kusů</span><span class="tag"><b>${nSets}</b> edic</span><span class="tag">Aktualizováno ${esc(UPDATED)}</span>`;
 $('#foot').textContent = `Nabídka platí ke dni ${UPDATED}. Co se mezitím prodalo, už nemusí být k mání. Napiš mi na Aukru, Vintedu nebo Facebooku a ověřím to.`;
+if (!HAS_PRICE) $('#sort').querySelectorAll('[data-price]').forEach(o=>o.remove());
+if (![...$('#sort').options].some(o=>o.value===st.sort)) st.sort='new';
+$('#sort').value = st.sort;
+/* fan: three rarest cards with photos */
+(function fan(){
+  const top = ITEMS.filter(i=>i.p && i.c==='card').sort((a,b)=>(RAR_RANK[b._r]||0)-(RAR_RANK[a._r]||0) || b._date.localeCompare(a._date)).slice(0,3);
+  if (top.length<3) { $('#fan').hidden = true; return; }
+  const order = [top[1], top[0], top[2]];
+  $('#fan').innerHTML = order.map(i=>`<button type="button" data-open="${esc(i.i)}" aria-label="Zobrazit: ${esc(i.n)}"><img src="img/${i.p}${TH}.jpg" alt="" width="315" height="420"></button>`).join('');
+})();
+
+/* ---------- filtering ---------- */
+function matches(i, skip){
+  if (skip!=='cat' && !(st.cat==='all' || i.c===st.cat || (st.cat==='aukro' && i.a))) return false;
+  if (skip!=='set' && st.set && i._set!==st.set) return false;
+  if (skip!=='typ' && st.typ && !(st.typ==='__tr' ? (i.t && i.t!=='Pokémon') : i.t===st.typ)) return false;
+  if (skip!=='rar' && st.rar.size && !st.rar.has(i._r)) return false;
+  if (st.q){
+    const t = st.q; const hay = norm([i.n, i.i, i._r, typL(i.t||''), i._setName, i._set].join(' '));
+    if (!t.split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+function sortList(a){
+  const s = st.sort;
+  const cmp = {
+    new: (x,y)=> y._date.localeCompare(x._date) || x._set.localeCompare(y._set) || x._idn-y._idn,
+    rar: (x,y)=> (RAR_RANK[y._r]||0)-(RAR_RANK[x._r]||0) || y._date.localeCompare(x._date),
+    name: (x,y)=> x.n.localeCompare(y.n,'cs'),
+    id: (x,y)=> x.i.length-y.i.length || x._idn-y._idn,
+    price: (x,y)=> (x.pr??1e9)-(y.pr??1e9),
+    'price-d': (x,y)=> (y.pr??-1)-(x.pr??-1)
+  }[s] || ((x,y)=>0);
+  return a.slice().sort(cmp);
+}
+function fillSets(){
+  const m = new Map();
+  for (const i of ITEMS) if (i._set && matches(i,'set')) m.set(i._set,(m.get(i._set)||0)+1);
+  if (st.set && !m.has(st.set)) m.set(st.set,0);
+  const opts = [...m.entries()].sort((a,b)=>((SETS[b[0]]||['','0'])[1]).localeCompare((SETS[a[0]]||['','0'])[1]) || a[0].localeCompare(b[0]));
+  const el = $('#set');
+  el.innerHTML = `<option value="">Všechny edice</option>` + opts.map(([c,n])=>`<option value="${esc(c)}">${esc(SETS[c]?SETS[c][0]:c)} (${esc(c)}) · ${n}</option>`).join('');
+  el.value = st.set;
+}
+function fillTyp(){
+  const m = new Map();
+  for (const i of ITEMS) if (i.t && matches(i,'typ')) m.set(i.t,(m.get(i.t)||0)+1);
+  const tr = [...m.entries()].filter(([t])=>t!=='Pokémon').reduce((a,[,n])=>a+n,0);
+  const opts = [...m.entries()].sort((a,b)=>b[1]-a[1]);
+  if (tr) opts.push(['__tr',tr]);
+  const el = $('#typ');
+  el.innerHTML = `<option value="">Všechny typy</option>` + opts.map(([v,n])=>`<option value="${esc(v)}">${esc(v==='__tr'?'Všichni trenéři':typL(v))} (${n})</option>`).join('');
+  if (st.typ && !m.has(st.typ) && st.typ!=='__tr') st.typ='';
+  el.value = st.typ; $('#typwrap').hidden = opts.length < 2;
+}
+function fillRars(){
+  const m = new Map();
+  for (const i of ITEMS) if (i._r && matches(i,'rar')) m.set(i._r,(m.get(i._r)||0)+1);
+  for (const r of st.rar) if (!m.has(r)) m.set(r,0);
+  const list = [...m.keys()].sort((a,b)=>(RAR_IDX[a]??99)-(RAR_IDX[b]??99));
+  $('#rars').innerHTML = list.map(r=>`<button type="button" class="rchip" data-r="${esc(r)}" aria-pressed="${st.rar.has(r)}" style="--dot:${RAR_COL[r]||'#98a0b4'}"><i></i>${esc(r)}<span class="n">${m.get(r)}</span></button>`).join('');
+  $('#rlabel').hidden = $('#rars').hidden = !list.length;
+}
 function render(){
-  const t = norm($('#q').value.trim());
-  $('#chips').innerHTML = CATS.map(([k,l])=>{ const n = k==='all' ? ITEMS.length : k==='aukro' ? ITEMS.filter(i=>i.a).length : ITEMS.filter(i=>i.c===k).length; return n ? `<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${l}<span class="n">${n}</span></button>` : ''; }).join('');
-  const rf = $('#rar').value, tf = $('#typ').value;
-  shown = ITEMS.filter(i => (cat==='all' || i.c===cat || (cat==='aukro' && i.a)) && (!rf || i.r===rf) && (!tf || (tf==='__tr' ? (i.t && i.t!=='Pokémon') : i.t===tf)) && (!t || norm(i.n).includes(t) || norm(i.i).includes(t) || norm(i.r||'').includes(t) || norm(typL(i.t||'')).includes(t)));
-  $('#grid').innerHTML = shown.length ? shown.map((i,k)=>`<div class="cell">
-    <${i.p?'button type="button"':'div'} id="${slug(i)}" class="card${i.p?'':' nophoto'}" ${i.p?`data-k="${k}" aria-label="Zobrazit fotku: ${esc(i.n)}"`:''}>
-      <div class="ph">${i.p ? `<img src="img/${i.p}${TH}.jpg" alt="${esc(i.n)}" loading="lazy" width="315" height="420">` : '<div class="none"><i></i>Fotka bude brzy přidána</div>'}${i.k>1?`<span class="qty">${ks(i.k)}</span>`:''}${i.b?'<span class="two">obě strany</span>':''}${i.a?'<span class="onauk">Aukce</span>':''}</div>
-      <div class="body"><div class="nm">${esc(i.n)}</div>${i.r||(i.t&&i.t!=='Pokémon')?`<div class="rr">${i.r?`<b>${esc(i.r)}</b>`:''}${i.t&&i.t!=='Pokémon'?`<span>${esc(typL(i.t))}</span>`:''}</div>`:''}<div class="sub"><span class="id">${esc(i.i)}</span><span>${ks(i.k)}</span></div></div>
-    </${i.p?'button':'div'}>${i.a?`<a class="auk" href="${esc(i.a)}" target="_blank" rel="noopener">Přihodit na Aukru ↗</a>`:''}</div>`).join('') : '<div class="empty" style="grid-column:1/-1"><b>Nic nenalezeno</b>Zkus jiný název nebo kategorii.</div>';
+  $('#chips').innerHTML = CATS.map(([k,l])=>{ const n = k==='all' ? ITEMS.length : k==='aukro' ? ITEMS.filter(i=>i.a).length : ITEMS.filter(i=>i.c===k).length; return n ? `<button class="chip" type="button" data-c="${k}" aria-pressed="${st.cat===k}">${l}<span class="n">${n}</span></button>` : ''; }).join('');
+  fillSets(); fillTyp(); fillRars();
+  shown = sortList(ITEMS.filter(i=>matches(i)));
+  const active = (st.set?1:0) + (st.typ?1:0) + st.rar.size + (st.q?1:0) + (st.cat!=='all'?1:0);
+  $('#clear').hidden = !active;
+  $('#factive').textContent = (st.set?1:0) + (st.typ?1:0) + st.rar.size ? `aktivní: ${(st.set?1:0)+(st.typ?1:0)+st.rar.size}` : 'zobrazit';
+  $('#count').innerHTML = `<b>${shown.length}</b> ${shown.length===1?'položka':shown.length>=2&&shown.length<=4?'položky':'položek'}`;
+  const vis = shown.slice(0, limit);
+  $('#grid').innerHTML = vis.length ? vis.map((i,k)=>cellHtml(i,k)).join('') : '<div class="empty"><b>Nic nenalezeno</b>Zkus jinou edici, vzácnost nebo název. <button class="clear" type="button" data-clear>Zrušit filtry</button></div>';
+  $('#more').hidden = shown.length <= limit;
+  $('#more').textContent = `Zobrazit další (${shown.length - limit})`;
+  writeUrl();
 }
-$('#q').addEventListener('input', render);
-fillSel($('#rar'),'r','Vzácnost: vše',v=>v); fillSel($('#typ'),'t','Typ karty: vše',typL);
-$('#rar').addEventListener('change', render); $('#typ').addEventListener('change', render);
-$('#chips').addEventListener('click', e=>{ const b=e.target.closest('[data-c]'); if(b){ cat=b.dataset.c; render(); } });
-/* lightbox over the photographed items currently shown */
-let lbList = [], lbIdx = 0, lbSide = 'f', lastFocus = null;
-function lbShow(){
-  const i = lbList[lbIdx];
-  $('#lb-root').innerHTML = `<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(i.n)}">
-    <div class="lb-top"><div class="lb-title"><span class="id">${esc(i.i)}</span>${esc(i.n)} · ${ks(i.k)}</div><div class="lb-acts">${i.a?`<a class="btn aukbtn" href="${esc(i.a)}" target="_blank" rel="noopener">Na Aukru ↗</a>`:''}<button class="btn" data-lb="link" type="button" title="Zkopírovat odkaz na tuhle kartu">Kopírovat odkaz</button><button class="btn" data-lb="close" type="button">Zavřít</button></div></div>
-    ${i.b?`<div class="sides" role="group" aria-label="Strana"><button type="button" class="btn sm" data-side="f" aria-pressed="${lbSide==='f'}">Přední strana</button><button type="button" class="btn sm" data-side="b" aria-pressed="${lbSide==='b'}">Zadní strana</button></div>`:''}
-    <div class="lb-img"><img src="img/${i.p}${i.b&&lbSide==='b'?'-b':''}.jpg" alt="${esc(i.n)} – ${i.b&&lbSide==='b'?'zadní':'přední'} strana"></div>
-    <div class="lb-nav"><button class="btn" data-lb="prev" type="button" ${lbIdx===0?'disabled':''}>‹ Předchozí</button><span style="align-self:center;color:var(--muted);font-size:13px">${lbIdx+1} / ${lbList.length}</span><button class="btn" data-lb="next" type="button" ${lbIdx===lbList.length-1?'disabled':''}>Další ›</button></div>
-  </div>`;
-  $('#lb-root .lb [data-lb="close"]').focus();
+function cellHtml(i,k){
+  const inCart = cart.includes(i.i);
+  const col = RAR_COL[i._r] || '#98a0b4';
+  const ed = i._set ? `${esc(i._setName)}${i._num?' · '+esc(i._num):''}` : '';
+  return `<article class="cell${inCart?' in':''}" id="${slug(i)}">
+    ${i.p ? `<button type="button" class="ph" data-k="${k}" aria-label="Zobrazit fotku: ${esc(i.n)}"><img src="img/${i.p}${TH}.jpg" alt="" loading="lazy" width="315" height="420">` : `<div class="ph"><div class="none">Fotka bude brzy přidána</div>`}${i.k>1?`<span class="badge b-qty">${ks(i.k)}</span>`:''}${i.p?'</button>':'</div>'}
+    <div class="body">
+      ${i._r?`<span class="rp" style="--dot:${col}"><i></i><span>${esc(i._r)}</span></span>`:''}
+      <div class="nm">${esc(i.n)}</div>
+      ${ed?`<div class="ed" title="${ed}">${ed}</div>`:''}${i.t&&i.t!=='Pokémon'?`<div class="ed">${esc(typL(i.t))}</div>`:''}
+      <div class="sub"><span class="id">${esc(i.i)}</span>${typeof i.pr==='number'?`<span class="price">${kc(i.pr)}</span>`:`<span>${ks(i.k)}</span>`}</div>
+    </div>
+    <div class="acts"><button type="button" class="add" data-add="${esc(i.i)}" aria-pressed="${inCart}">${inCart?'✓ Ve výběru':'+ Do výběru'}</button>${i.a?`<a class="auk" href="${esc(i.a)}" target="_blank" rel="noopener" aria-label="Přihodit na Aukru: ${esc(i.n)}">Aukro ↗</a>`:''}</div>
+  </article>`;
 }
-function lbClose(){ $('#lb-root').innerHTML=''; if (lastFocus) lastFocus.focus(); try{ if (location.hash) history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+
+/* ---------- events ---------- */
+let qT; $('#q').addEventListener('input', e=>{ clearTimeout(qT); qT=setTimeout(()=>{ st.q = norm(e.target.value.trim()); limit=PAGE; render(); },120); });
+$('#set').addEventListener('change', e=>{ st.set = e.target.value; limit=PAGE; render(); });
+$('#typ').addEventListener('change', e=>{ st.typ = e.target.value; limit=PAGE; render(); });
+$('#sort').addEventListener('change', e=>{ st.sort = e.target.value; render(); });
+$('#rars').addEventListener('click', e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const r=b.dataset.r; st.rar.has(r)?st.rar.delete(r):st.rar.add(r); limit=PAGE; render(); });
+$('#chips').addEventListener('click', e=>{ const b=e.target.closest('[data-c]'); if(b){ st.cat=b.dataset.c; limit=PAGE; render(); } });
+function clearAll(){ st.cat='all'; st.set=''; st.typ=''; st.rar.clear(); st.q=''; $('#q').value=''; limit=PAGE; render(); }
+$('#clear').addEventListener('click', clearAll);
+$('#more').addEventListener('click', ()=>{ limit += PAGE; render(); });
+$('#ftoggle').addEventListener('click', e=>{ const p=$('#panel'); const open=p.classList.toggle('closed')===false; e.currentTarget.setAttribute('aria-expanded',open); });
+if (st.set || st.typ || st.rar.size) { $('#panel').classList.remove('closed'); $('#ftoggle').setAttribute('aria-expanded','true'); }
 $('#grid').addEventListener('click', e=>{
+  if (e.target.closest('[data-clear]')) { clearAll(); return; }
+  const a = e.target.closest('[data-add]'); if (a){ toggleCart(a.dataset.add); return; }
   const c = e.target.closest('[data-k]'); if (!c) return;
-  lastFocus = c; const it = shown[+c.dataset.k];
-  lbList = shown.filter(i=>i.p); lbIdx = lbList.indexOf(it); lbSide = 'f'; lbShow();
+  openLb(shown[+c.dataset.k], c);
 });
+$('#fan').addEventListener('click', e=>{ const b=e.target.closest('[data-open]'); if(b){ const it=byKey[b.dataset.open]; lbList=ITEMS.filter(i=>i.p && i===it); lastFocus=b; lbIdx=0; lbSide='f'; lbShow(); } });
+
+/* ---------- výběr (košík bez placení) ---------- */
+function saveCart(){ store.set('dshop-cart', cart); $('#cnt').textContent = cart.length; }
+function toggleCart(key){
+  const i = byKey[key]; if (!i) return;
+  const had = cart.includes(key);
+  cart = had ? cart.filter(k=>k!==key) : [...cart, key];
+  saveCart();
+  document.querySelectorAll(`[data-add="${CSS.escape(key)}"]`).forEach(b=>{ b.setAttribute('aria-pressed', !had); b.textContent = !had ? '✓ Ve výběru' : '+ Do výběru'; });
+  const cell = document.getElementById(slug(i)); if (cell) cell.classList.toggle('in', !had);
+  toast(had ? 'Odebráno z výběru' : `Přidáno do výběru (${cart.length})`);
+  if ($('#dr-root').innerHTML) drShow();
+}
+function cartMsg(){
+  if (!cart.length) return '';
+  const lines = cart.map(k=>{ const i=byKey[k]; return `${i.i} ${i.n}${typeof i.pr==='number'?' – '+kc(i.pr):''}`; });
+  return `Ahoj, mám zájem o tyto položky z ${SHOP_URL}:\n` + lines.map(l=>'• '+l).join('\n') + `\n\nJsou ještě k mání? Díky!`;
+}
+let drFocus = null;
+function drShow(){
+  const items = cart.map(k=>byKey[k]);
+  $('#dr-root').innerHTML = `<div class="dr-bg" data-dr="close"></div><div class="dr" role="dialog" aria-modal="true" aria-labelledby="drh">
+    <div class="dr-h"><h2 id="drh">Můj výběr (${items.length})</h2><button class="x" type="button" data-dr="close" aria-label="Zavřít">×</button></div>
+    <div class="dr-list">${items.length ? items.map(i=>`<div class="dr-it">${i.p?`<img src="img/${i.p}${TH}.jpg" alt="">`:'<img alt="">'}<div><div class="nm">${esc(i.n)}</div><small><span class="id">${esc(i.i)}</span>${i._r?' · '+esc(i._r):''}${typeof i.pr==='number'?' · '+kc(i.pr):''}</small></div><button class="x" type="button" data-rm="${esc(i.i)}" aria-label="Odebrat ${esc(i.n)}">×</button></div>`).join('') : '<p style="color:var(--muted)">Zatím nic. U karty klepni na <b>+ Do výběru</b>.</p>'}</div>
+    ${items.length ? `<div class="dr-f">
+      <p>Zprávu zkopíruj a pošli mi ji tam, kde mě najdeš. Ověřím, že je všechno skladem, a domluvíme cenu a dopravu.</p>
+      <textarea class="msg" id="msg" aria-label="Text zprávy" readonly>${esc(cartMsg())}</textarea>
+      <div class="row"><button class="btn pri" type="button" data-dr="copy">Zkopírovat zprávu</button><button class="btn" type="button" data-dr="fb">Zkopírovat a otevřít Facebook</button></div>
+      <div class="row"><a class="btn sm" href="https://aukro.cz/uzivatel/Dominik_shop/nabidky" target="_blank" rel="noopener">Aukro</a><a class="btn sm" href="https://www.vinted.cz/member/184485395-ticdomshop" target="_blank" rel="noopener">Vinted</a><button class="btn sm" type="button" data-dr="empty">Vyprázdnit výběr</button></div>
+    </div>` : ''}
+  </div>`;
+  const f = $('#dr-root [data-dr="close"].x'); if (f) f.focus();
+}
+function drClose(){ $('#dr-root').innerHTML=''; if (drFocus) drFocus.focus(); }
+$('#cartbtn').addEventListener('click', e=>{ drFocus = e.currentTarget; drShow(); });
+$('#dr-root').addEventListener('click', e=>{
+  const rm = e.target.closest('[data-rm]'); if (rm){ toggleCart(rm.dataset.rm); return; }
+  const b = e.target.closest('[data-dr]'); if (!b) return;
+  const a = b.dataset.dr;
+  if (a==='close') drClose();
+  else if (a==='copy') copyText(cartMsg(), ()=>toast('Zpráva zkopírována'));
+  else if (a==='fb'){ copyText(cartMsg(), ()=>toast('Zkopírováno – vlož do zprávy')); window.open(FB_URL,'_blank','noopener'); }
+  else if (a==='empty'){ cart=[]; saveCart(); render(); drShow(); }
+});
+
+/* ---------- lightbox ---------- */
+let lbList = [], lbIdx = 0, lbSide = 'f', lastFocus = null;
+function openLb(it, from){ lastFocus = from; lbList = shown.filter(i=>i.p); lbIdx = lbList.indexOf(it); lbSide = 'f'; lbShow(); }
+function lbShow(){
+  const i = lbList[lbIdx]; const inCart = cart.includes(i.i);
+  $('#lb-root').innerHTML = `<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(i.n)}">
+    <div class="lb-top"><div class="lb-title"><span class="id">${esc(i.i)}</span>${esc(i.n)}<small>${[i._r, i._set?i._setName:'', ks(i.k), typeof i.pr==='number'?kc(i.pr):''].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <div class="lb-acts"><button class="btn${inCart?'':' pri'}" data-lb="add" type="button" aria-pressed="${inCart}">${inCart?'✓ Ve výběru':'+ Do výběru'}</button>${i.a?`<a class="btn aukbtn" href="${esc(i.a)}" target="_blank" rel="noopener">Na Aukru ↗</a>`:''}<button class="btn" data-lb="link" type="button">Kopírovat odkaz</button><button class="btn" data-lb="close" type="button">Zavřít</button></div></div>
+    ${i.b?`<div class="sides" role="group" aria-label="Strana"><button type="button" class="btn sm" data-side="f" aria-pressed="${lbSide==='f'}">Přední strana</button><button type="button" class="btn sm" data-side="b" aria-pressed="${lbSide==='b'}">Zadní strana</button></div>`:'<div></div>'}
+    <div class="lb-img"><img src="img/${i.p}${i.b&&lbSide==='b'?'-b':''}.jpg" alt="${esc(i.n)} – ${i.b&&lbSide==='b'?'zadní':'přední'} strana"></div>
+    <div class="lb-nav"><button class="btn" data-lb="prev" type="button" ${lbIdx===0?'disabled':''}>‹ Předchozí</button><span style="color:var(--muted);font-size:13px">${lbIdx+1} / ${lbList.length}</span><button class="btn" data-lb="next" type="button" ${lbIdx===lbList.length-1?'disabled':''}>Další ›</button></div>
+  </div>`;
+  $('#lb-root [data-lb="close"]').focus();
+}
+function lbClose(){ $('#lb-root').innerHTML=''; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); try{ if (location.hash) history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 $('#lb-root').addEventListener('click', e=>{
   const sd = e.target.closest('[data-side]'); if (sd){ lbSide = sd.dataset.side; lbShow(); return; }
   const b = e.target.closest('[data-lb]');
-  if (b){ const a=b.dataset.lb; if (a==='link'){ copyText(SHOP_URL+'#'+slug(lbList[lbIdx]), b); return; } if (a==='close') lbClose(); else if (a==='prev' && lbIdx>0){ lbIdx--; lbShow(); } else if (a==='next' && lbIdx<lbList.length-1){ lbIdx++; lbShow(); } return; }
+  if (b){ const a=b.dataset.lb;
+    if (a==='add'){ toggleCart(lbList[lbIdx].i); lbShow(); return; }
+    if (a==='link'){ copyText(SHOP_URL+'#'+slug(lbList[lbIdx]), ()=>toast('Odkaz zkopírován')); return; }
+    if (a==='close') lbClose(); else if (a==='prev' && lbIdx>0){ lbIdx--; lbSide='f'; lbShow(); } else if (a==='next' && lbIdx<lbList.length-1){ lbIdx++; lbSide='f'; lbShow(); } return; }
   if (e.target.classList.contains('lb') || e.target.classList.contains('lb-img')) lbClose();
 });
 document.addEventListener('keydown', e=>{
+  if ($('#dr-root').innerHTML && e.key==='Escape'){ drClose(); return; }
   if (!$('#lb-root').innerHTML) return;
   if (e.key==='Escape') lbClose();
   else if ((e.key==='f'||e.key==='F'||e.key===' ') && lbList[lbIdx] && lbList[lbIdx].b){ e.preventDefault(); lbSide = lbSide==='f'?'b':'f'; lbShow(); }
-  else if (e.key==='ArrowLeft' && lbIdx>0){ lbIdx--; lbShow(); }
-  else if (e.key==='ArrowRight' && lbIdx<lbList.length-1){ lbIdx++; lbShow(); }
+  else if (e.key==='ArrowLeft' && lbIdx>0){ lbIdx--; lbSide='f'; lbShow(); }
+  else if (e.key==='ArrowRight' && lbIdx<lbList.length-1){ lbIdx++; lbSide='f'; lbShow(); }
 });
+
+saveCart();
 render();
 /* open the card named in the link, e.g. …/Inventory/#h185 */
 function openFromHash(){
   const h = decodeURIComponent((location.hash||'').slice(1)); if (!h) return;
   const it = ITEMS.find(i=>slug(i)===h); if (!it) return;
-  cat = 'all'; $('#q').value = ''; render();
+  st.cat='all'; st.set=''; st.typ=''; st.rar.clear(); st.q=''; $('#q').value='';
+  shown = sortList(ITEMS); limit = Math.max(PAGE, shown.indexOf(it)+1); render();
   const el = document.getElementById(h); if (!el) return;
   el.scrollIntoView({block:'center'});
-  if (it.p){ lastFocus = el; lbList = shown.filter(i=>i.p); lbIdx = lbList.indexOf(it); lbSide = 'f'; lbShow(); }
+  if (it.p) openLb(it, el.querySelector('.ph'));
   else { el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 2400); }
 }
 openFromHash(); window.addEventListener('hashchange', openFromHash);
 })();
 </script>
+</body>
+</html>
