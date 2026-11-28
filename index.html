@@ -180,10 +180,8 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
     <div class="hero-txt">
       <p class="kicker" id="kicker">Skladem</p>
       <h1>Pokémon karty, sealed promo a sběratelské kousky</h1>
-      <p class="lead">Všechno, co mám teď skladem, s fotkou přední i zadní strany. Vyber si karty do <b>Mého výběru</b> a pošli mi zprávu na Facebook, Aukro nebo Vinted. Seznam čísel položek se vyplní sám.</p>
-      <nav class="contact" aria-label="Kde mě najdeš">
-        <a class="cbtn aukro" href="https://aukro.cz/uzivatel/Dominik_shop/nabidky" target="_blank" rel="noopener">Aukro<span>Dominik_shop</span></a>
-        <a class="cbtn vinted" href="https://www.vinted.cz/member/184485395-ticdomshop" target="_blank" rel="noopener">Vinted<span>ticdomshop</span></a>
+      <p class="lead">Všechno, co mám teď skladem, s fotkou přední i zadní strany. Vyber si karty do <b>Mého výběru</b> a pošli mi zprávu na Facebook. Seznam čísel položek se vyplní sám.</p>
+      <nav class="contact" aria-label="Kontakt">
         <a class="cbtn fb" href="https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook<span>napiš mi zprávu</span></a>
       </nav>
       <div class="meta" id="meta"></div>
@@ -304,7 +302,7 @@ let cart = (store.get('dshop-cart', []) || []).filter(k => byKey[k]);
 const PAGE = 60; let limit = PAGE, shown = [];
 (function readUrl(){
   const p = new URLSearchParams(location.search);
-  if (p.get('kat')) st.cat = p.get('kat');
+  if (p.get('kat') && p.get('kat')!=='aukro') st.cat = p.get('kat');
   if (p.get('edice')) st.set = p.get('edice').toUpperCase();
   if (p.get('typ')) st.typ = p.get('typ');
   if (p.get('vzacnost')) p.get('vzacnost').split(',').forEach(r=>r && st.rar.add(r));
@@ -324,7 +322,7 @@ const pieces = ITEMS.reduce((a,i)=>a+i.k,0);
 const nSets = new Set(ITEMS.map(i=>i._set).filter(Boolean)).size;
 $('#kicker').textContent = `${ITEMS.length} položek skladem`;
 $('#meta').innerHTML = `<span class="tag"><b>${ITEMS.length}</b> položek</span><span class="tag"><b>${pieces.toLocaleString('cs-CZ')}</b> kusů</span><span class="tag"><b>${nSets}</b> edic</span><span class="tag">Aktualizováno ${esc(UPDATED)}</span>`;
-$('#foot').textContent = `Nabídka platí ke dni ${UPDATED}. Co se mezitím prodalo, už nemusí být k mání. Napiš mi na Aukru, Vintedu nebo Facebooku a ověřím to.`;
+$('#foot').textContent = `Nabídka platí ke dni ${UPDATED}. Co se mezitím prodalo, už nemusí být k mání. Napiš mi na Facebook a ověřím to.`;
 if (!HAS_PRICE) $('#sort').querySelectorAll('[data-price]').forEach(o=>o.remove());
 if (![...$('#sort').options].some(o=>o.value===st.sort)) st.sort='new';
 $('#sort').value = st.sort;
@@ -389,7 +387,7 @@ function fillRars(){
   $('#rlabel').hidden = $('#rars').hidden = !list.length;
 }
 function render(){
-  $('#chips').innerHTML = CATS.map(([k,l])=>{ const n = k==='all' ? ITEMS.length : k==='aukro' ? ITEMS.filter(i=>i.a).length : ITEMS.filter(i=>i.c===k).length; return n ? `<button class="chip" type="button" data-c="${k}" aria-pressed="${st.cat===k}">${l}<span class="n">${n}</span></button>` : ''; }).join('');
+  $('#chips').innerHTML = CATS.filter(([k])=>k!=='aukro').map(([k,l])=>{ const n = k==='all' ? ITEMS.length : k==='aukro' ? ITEMS.filter(i=>i.a).length : ITEMS.filter(i=>i.c===k).length; return n ? `<button class="chip" type="button" data-c="${k}" aria-pressed="${st.cat===k}">${l}<span class="n">${n}</span></button>` : ''; }).join('');
   fillSets(); fillTyp(); fillRars();
   shown = sortList(ITEMS.filter(i=>matches(i)));
   const active = (st.set?1:0) + (st.typ?1:0) + st.rar.size + (st.q?1:0) + (st.cat!=='all'?1:0);
@@ -414,7 +412,7 @@ function cellHtml(i,k){
       ${ed?`<div class="ed" title="${ed}">${ed}</div>`:''}${i.t&&i.t!=='Pokémon'?`<div class="ed">${esc(typL(i.t))}</div>`:''}
       <div class="sub"><span class="id">${esc(i.i)}</span>${typeof i.pr==='number'?`<span class="price">${kc(i.pr)}</span>`:`<span>${ks(i.k)}</span>`}</div>
     </div>
-    <div class="acts"><button type="button" class="add" data-add="${esc(i.i)}" aria-pressed="${inCart}">${inCart?'✓ Ve výběru':'+ Do výběru'}</button>${i.a?`<a class="auk" href="${esc(i.a)}" target="_blank" rel="noopener" aria-label="Přihodit na Aukru: ${esc(i.n)}">Aukro ↗</a>`:''}</div>
+    <div class="acts"><button type="button" class="add" data-add="${esc(i.i)}" aria-pressed="${inCart}">${inCart?'✓ Ve výběru':'+ Do výběru'}</button></div>
   </article>`;
 }
 
@@ -462,10 +460,10 @@ function drShow(){
     <div class="dr-h"><h2 id="drh">Můj výběr (${items.length})</h2><button class="x" type="button" data-dr="close" aria-label="Zavřít">×</button></div>
     <div class="dr-list">${items.length ? items.map(i=>`<div class="dr-it">${i.p?`<img src="img/${i.p}${TH}.jpg" alt="">`:'<img alt="">'}<div><div class="nm">${esc(i.n)}</div><small><span class="id">${esc(i.i)}</span>${i._r?' · '+esc(i._r):''}${typeof i.pr==='number'?' · '+kc(i.pr):''}</small></div><button class="x" type="button" data-rm="${esc(i.i)}" aria-label="Odebrat ${esc(i.n)}">×</button></div>`).join('') : '<p style="color:var(--muted)">Zatím nic. U karty klepni na <b>+ Do výběru</b>.</p>'}</div>
     ${items.length ? `<div class="dr-f">
-      <p>Zprávu zkopíruj a pošli mi ji tam, kde mě najdeš. Ověřím, že je všechno skladem, a domluvíme cenu a dopravu.</p>
+      <p>Zprávu zkopíruj a pošli mi ji na Facebook. Ověřím, že je všechno skladem, a domluvíme cenu a dopravu.</p>
       <textarea class="msg" id="msg" aria-label="Text zprávy" readonly>${esc(cartMsg())}</textarea>
       <div class="row"><button class="btn pri" type="button" data-dr="copy">Zkopírovat zprávu</button><button class="btn" type="button" data-dr="fb">Zkopírovat a otevřít Facebook</button></div>
-      <div class="row"><a class="btn sm" href="https://aukro.cz/uzivatel/Dominik_shop/nabidky" target="_blank" rel="noopener">Aukro</a><a class="btn sm" href="https://www.vinted.cz/member/184485395-ticdomshop" target="_blank" rel="noopener">Vinted</a><button class="btn sm" type="button" data-dr="empty">Vyprázdnit výběr</button></div>
+      <div class="row"><button class="btn sm" type="button" data-dr="empty">Vyprázdnit výběr</button></div>
     </div>` : ''}
   </div>`;
   const f = $('#dr-root [data-dr="close"].x'); if (f) f.focus();
@@ -489,7 +487,7 @@ function lbShow(){
   const i = lbList[lbIdx]; const inCart = cart.includes(i.i);
   $('#lb-root').innerHTML = `<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(i.n)}">
     <div class="lb-top"><div class="lb-title"><span class="id">${esc(i.i)}</span>${esc(i.n)}<small>${[i._r, i._set?i._setName:'', ks(i.k), typeof i.pr==='number'?kc(i.pr):''].filter(Boolean).map(esc).join(' · ')}</small></div>
-      <div class="lb-acts"><button class="btn${inCart?'':' pri'}" data-lb="add" type="button" aria-pressed="${inCart}">${inCart?'✓ Ve výběru':'+ Do výběru'}</button>${i.a?`<a class="btn aukbtn" href="${esc(i.a)}" target="_blank" rel="noopener">Na Aukru ↗</a>`:''}<button class="btn" data-lb="link" type="button">Kopírovat odkaz</button><button class="btn" data-lb="close" type="button">Zavřít</button></div></div>
+      <div class="lb-acts"><button class="btn${inCart?'':' pri'}" data-lb="add" type="button" aria-pressed="${inCart}">${inCart?'✓ Ve výběru':'+ Do výběru'}</button><button class="btn" data-lb="link" type="button">Kopírovat odkaz</button><button class="btn" data-lb="close" type="button">Zavřít</button></div></div>
     ${i.b?`<div class="sides" role="group" aria-label="Strana"><button type="button" class="btn sm" data-side="f" aria-pressed="${lbSide==='f'}">Přední strana</button><button type="button" class="btn sm" data-side="b" aria-pressed="${lbSide==='b'}">Zadní strana</button></div>`:'<div></div>'}
     <div class="lb-img"><img src="img/${i.p}${i.b&&lbSide==='b'?'-b':''}.jpg" alt="${esc(i.n)} – ${i.b&&lbSide==='b'?'zadní':'přední'} strana"></div>
     <div class="lb-nav"><button class="btn" data-lb="prev" type="button" ${lbIdx===0?'disabled':''}>‹ Předchozí</button><span style="color:var(--muted);font-size:13px">${lbIdx+1} / ${lbList.length}</span><button class="btn" data-lb="next" type="button" ${lbIdx===lbList.length-1?'disabled':''}>Další ›</button></div>
