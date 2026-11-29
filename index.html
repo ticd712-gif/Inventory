@@ -81,9 +81,13 @@ main{padding-block:20px 64px}
 .selbtn svg{flex:none;transition:transform .15s}
 .selbtn[aria-expanded="true"]{border-color:var(--ink)}
 .selbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.typs{display:flex;gap:6px;flex-wrap:wrap}
+.typs{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;order:9}
+#setwrap{order:1}#typwrap{order:2}#sortwrap{order:3}
+@media (max-width:700px){#setwrap{order:1}#sets{order:2}#typwrap{order:3}#typs{order:4}#sortwrap{order:5}#sorts{order:6}}
 .typs[hidden]{display:none}
 .typs .rchip{--dot:var(--muted)}
+.typs .rchip .cd{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:11px}
+.typs .rchip[aria-pressed="true"] .cd{color:inherit;opacity:.75}
 .typs .rchip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .typs .rchip[aria-pressed="true"] .n{color:inherit;opacity:.75}
 .rlabel{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -205,18 +209,13 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
   <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="panel"><span>Filtry a řazení</span><span class="act" id="factive"></span></button>
   <section class="panel closed" id="panel" aria-label="Filtry">
     <div class="row">
-      <label class="fld"><span>Edice</span><select id="set" class="sel"></select></label>
-      <div class="fld" id="typwrap"><span>Typ karty</span><button type="button" id="typbtn" class="sel selbtn" aria-expanded="false" aria-controls="typs"><b id="typlbl">Všechny typy</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-      <label class="fld"><span>Řazení</span><select id="sort" class="sel">
-        <option value="new">Nejnovější edice</option>
-        <option value="rar">Nejvzácnější</option>
-        <option value="name">Podle názvu A–Z</option>
-        <option value="id">Podle čísla položky</option>
-        <option value="price" data-price>Od nejlevnějšího</option>
-        <option value="price-d" data-price>Od nejdražšího</option>
-      </select></label>
+      <div class="fld" id="setwrap"><span>Edice</span><button type="button" id="setbtn" class="sel selbtn" data-pick="set" aria-expanded="false" aria-controls="sets"><b id="setlbl">Všechny edice</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="fld" id="typwrap"><span>Typ karty</span><button type="button" id="typbtn" class="sel selbtn" data-pick="typ" aria-expanded="false" aria-controls="typs"><b id="typlbl">Všechny typy</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="fld" id="sortwrap"><span>Řazení</span><button type="button" id="sortbtn" class="sel selbtn" data-pick="sort" aria-expanded="false" aria-controls="sorts"><b id="sortlbl">Nejnovější edice</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="typs" id="sets" role="group" aria-label="Edice" hidden></div>
+      <div class="typs" id="typs" role="group" aria-label="Typ karty" hidden></div>
+      <div class="typs" id="sorts" role="group" aria-label="Řazení" hidden></div>
     </div>
-    <div class="typs" id="typs" role="group" aria-label="Typ karty" hidden></div>
     <div class="rlabel" id="rlabel">Vzácnost</div>
     <div class="rars" id="rars" role="group" aria-labelledby="rlabel"></div>
   </section>
@@ -334,9 +333,8 @@ const nSets = new Set(ITEMS.map(i=>i._set).filter(Boolean)).size;
 $('#kicker').textContent = `${ITEMS.length} položek skladem`;
 $('#meta').innerHTML = `<span class="tag"><b>${ITEMS.length}</b> položek</span><span class="tag"><b>${pieces.toLocaleString('cs-CZ')}</b> kusů</span><span class="tag"><b>${nSets}</b> edic</span><span class="tag">Aktualizováno ${esc(UPDATED)}</span>`;
 $('#foot').textContent = `Nabídka platí ke dni ${UPDATED}. Co se mezitím prodalo, už nemusí být k mání. Napiš mi na Facebook a ověřím to.`;
-if (!HAS_PRICE) $('#sort').querySelectorAll('[data-price]').forEach(o=>o.remove());
-if (![...$('#sort').options].some(o=>o.value===st.sort)) st.sort='new';
-$('#sort').value = st.sort;
+const SORTS = [['new','Nejnovější edice'],['rar','Nejvzácnější'],['name','Podle názvu A–Z'],['id','Podle čísla položky'],['price','Od nejlevnějšího',1],['price-d','Od nejdražšího',1]].filter(x=>HAS_PRICE||!x[2]);
+if (!SORTS.some(x=>x[0]===st.sort)) st.sort='new';
 /* fan: three rarest cards with photos */
 (function fan(){
   const top = ITEMS.filter(i=>i.p && i.c==='card').sort((a,b)=>(RAR_RANK[b._r]||0)-(RAR_RANK[a._r]||0) || b._date.localeCompare(a._date)).slice(0,3);
@@ -374,9 +372,14 @@ function fillSets(){
   for (const i of ITEMS) if (i._set && matches(i,'set')) m.set(i._set,(m.get(i._set)||0)+1);
   if (st.set && !m.has(st.set)) m.set(st.set,0);
   const opts = [...m.entries()].sort((a,b)=>((SETS[b[0]]||['','0'])[1]).localeCompare((SETS[a[0]]||['','0'])[1]) || a[0].localeCompare(b[0]));
-  const el = $('#set');
-  el.innerHTML = `<option value="">Všechny edice</option>` + opts.map(([c,n])=>`<option value="${esc(c)}">${esc(SETS[c]?SETS[c][0]:c)} (${esc(c)}) · ${n}</option>`).join('');
-  el.value = st.set;
+  const all = [...m.values()].reduce((a,n)=>a+n,0);
+  const nm = c => (SETS[c]?SETS[c][0]:c);
+  $('#sets').innerHTML = `<button type="button" class="rchip" data-v="" aria-pressed="${!st.set}">Všechny edice<span class="n">${all}</span></button>` + opts.map(([c,n])=>`<button type="button" class="rchip" data-v="${esc(c)}" aria-pressed="${st.set===c}">${esc(nm(c))} <small class="cd">${esc(c)}</small><span class="n">${n}</span></button>`).join('');
+  $('#setlbl').textContent = st.set ? nm(st.set)+' ('+st.set+')' : 'Všechny edice';
+}
+function fillSort(){
+  $('#sorts').innerHTML = SORTS.map(([v,l])=>`<button type="button" class="rchip" data-v="${v}" aria-pressed="${st.sort===v}">${esc(l)}</button>`).join('');
+  $('#sortlbl').textContent = (SORTS.find(x=>x[0]===st.sort)||SORTS[0])[1];
 }
 function fillTyp(){
   const m = new Map();
@@ -387,7 +390,7 @@ function fillTyp(){
   if (st.typ && !m.has(st.typ) && st.typ!=='__tr') st.typ='';
   const lab = v => v==='__tr' ? 'Všichni trenéři' : typL(v);
   const all = [...m.values()].reduce((a,n)=>a+n,0);
-  $('#typs').innerHTML = `<button type="button" class="rchip" data-t="" aria-pressed="${!st.typ}">Všechny typy<span class="n">${all}</span></button>` + opts.map(([v,n])=>`<button type="button" class="rchip" data-t="${esc(v)}" aria-pressed="${st.typ===v}">${esc(lab(v))}<span class="n">${n}</span></button>`).join('');
+  $('#typs').innerHTML = `<button type="button" class="rchip" data-v="" aria-pressed="${!st.typ}">Všechny typy<span class="n">${all}</span></button>` + opts.map(([v,n])=>`<button type="button" class="rchip" data-v="${esc(v)}" aria-pressed="${st.typ===v}">${esc(lab(v))}<span class="n">${n}</span></button>`).join('');
   $('#typlbl').textContent = st.typ ? lab(st.typ) : 'Všechny typy';
   $('#typwrap').hidden = opts.length < 2; if ($('#typwrap').hidden) $('#typs').hidden = true;
 }
@@ -401,7 +404,7 @@ function fillRars(){
 }
 function render(){
   $('#chips').innerHTML = CATS.filter(([k])=>k!=='aukro').map(([k,l])=>{ const n = k==='all' ? ITEMS.length : k==='aukro' ? ITEMS.filter(i=>i.a).length : ITEMS.filter(i=>i.c===k).length; return n ? `<button class="chip" type="button" data-c="${k}" aria-pressed="${st.cat===k}">${l}<span class="n">${n}</span></button>` : ''; }).join('');
-  fillSets(); fillTyp(); fillRars();
+  fillSets(); fillTyp(); fillSort(); fillRars();
   shown = sortList(ITEMS.filter(i=>matches(i)));
   const active = (st.set?1:0) + (st.typ?1:0) + st.rar.size + (st.q?1:0) + (st.cat!=='all'?1:0);
   $('#clear').hidden = !active;
@@ -431,10 +434,14 @@ function cellHtml(i,k){
 
 /* ---------- events ---------- */
 let qT; $('#q').addEventListener('input', e=>{ clearTimeout(qT); qT=setTimeout(()=>{ st.q = norm(e.target.value.trim()); limit=PAGE; render(); },120); });
-$('#set').addEventListener('change', e=>{ st.set = e.target.value; limit=PAGE; render(); });
-$('#typbtn').addEventListener('click', ()=>{ const o = $('#typs').hidden; $('#typs').hidden = !o; $('#typbtn').setAttribute('aria-expanded', String(o)); });
-$('#typs').addEventListener('click', e=>{ const b=e.target.closest('[data-t]'); if(!b) return; const v=b.dataset.t; st.typ = (st.typ===v) ? '' : v; $('#typs').hidden = true; $('#typbtn').setAttribute('aria-expanded','false'); limit=PAGE; render(); });
-$('#sort').addEventListener('change', e=>{ st.sort = e.target.value; render(); });
+const PICKS = ['set','typ','sort'];
+function closePicks(except){ PICKS.forEach(k=>{ if(k===except) return; $('#'+k+'s').hidden = true; $('#'+k+'btn').setAttribute('aria-expanded','false'); }); }
+PICKS.forEach(k=>{
+  $('#'+k+'btn').addEventListener('click', ()=>{ const open = $('#'+k+'s').hidden; closePicks(k); $('#'+k+'s').hidden = !open; $('#'+k+'btn').setAttribute('aria-expanded', String(open)); });
+  $('#'+k+'s').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(!b) return; const v=b.dataset.v;
+    if (k==='sort') st.sort = v; else st[k] = (st[k]===v) ? '' : v;
+    closePicks(); if (k!=='sort') limit=PAGE; render(); });
+});
 $('#rars').addEventListener('click', e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const r=b.dataset.r; st.rar.has(r)?st.rar.delete(r):st.rar.add(r); limit=PAGE; render(); });
 $('#chips').addEventListener('click', e=>{ const b=e.target.closest('[data-c]'); if(b){ st.cat=b.dataset.c; limit=PAGE; render(); } });
 function clearAll(){ st.cat='all'; st.set=''; st.typ=''; st.rar.clear(); st.q=''; $('#q').value=''; limit=PAGE; render(); }
