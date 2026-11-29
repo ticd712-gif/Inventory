@@ -86,6 +86,8 @@ main{padding-block:20px 64px}
 @media (max-width:700px){#setwrap{order:1}#sets{order:2}#typwrap{order:3}#typs{order:4}#sortwrap{order:5}#sorts{order:6}}
 .typs[hidden]{display:none}
 .typs .rchip{--dot:var(--muted)}
+.typs .rchip:disabled{opacity:.4;cursor:default}
+.tgl{flex:1 1 100%;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 .typs .rchip .cd{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:11px}
 .typs .rchip[aria-pressed="true"] .cd{color:inherit;opacity:.75}
 .typs .rchip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
@@ -210,7 +212,7 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
   <section class="panel closed" id="panel" aria-label="Filtry">
     <div class="row">
       <div class="fld" id="setwrap"><span>Edice</span><button type="button" id="setbtn" class="sel selbtn" data-pick="set" aria-expanded="false" aria-controls="sets"><b id="setlbl">Všechny edice</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-      <div class="fld" id="typwrap"><span>Typ karty</span><button type="button" id="typbtn" class="sel selbtn" data-pick="typ" aria-expanded="false" aria-controls="typs"><b id="typlbl">Všechny typy</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="fld" id="typwrap"><span>Typ karty</span><button type="button" id="typbtn" class="sel selbtn" data-pick="typ" aria-expanded="false" aria-controls="typs"><b id="typlbl">Všechny karty</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="fld" id="sortwrap"><span>Řazení</span><button type="button" id="sortbtn" class="sel selbtn" data-pick="sort" aria-expanded="false" aria-controls="sorts"><b id="sortlbl">Nejnovější edice</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="typs" id="sets" role="group" aria-label="Edice" hidden></div>
       <div class="typs" id="typs" role="group" aria-label="Typ karty" hidden></div>
@@ -347,7 +349,7 @@ if (!SORTS.some(x=>x[0]===st.sort)) st.sort='new';
 function matches(i, skip){
   if (skip!=='cat' && !(st.cat==='all' || i.c===st.cat || (st.cat==='aukro' && i.a))) return false;
   if (skip!=='set' && st.set && i._set!==st.set) return false;
-  if (skip!=='typ' && st.typ && !(st.typ==='__tr' ? (i.t && i.t!=='Pokémon') : i.t===st.typ)) return false;
+  if (skip!=='typ' && st.typ && !typMatch(i, st.typ)) return false;
   if (skip!=='rar' && st.rar.size && !st.rar.has(i._r)) return false;
   if (st.q){
     const t = st.q; const hay = norm([i.n, i.i, i._r, typL(i.t||''), i._setName, i._set].join(' '));
@@ -381,22 +383,31 @@ function fillSort(){
   $('#sorts').innerHTML = SORTS.map(([v,l])=>`<button type="button" class="rchip" data-v="${v}" aria-pressed="${st.sort===v}">${esc(l)}</button>`).join('');
   $('#sortlbl').textContent = (SORTS.find(x=>x[0]===st.sort)||SORTS[0])[1];
 }
-function fillTyp(){
-  const m = new Map();
-  for (const i of ITEMS) if (i.t && matches(i,'typ')) m.set(i.t,(m.get(i.t)||0)+1);
-  const tr = [...m.entries()].filter(([t])=>t!=='Pokémon').reduce((a,[,n])=>a+n,0);
-  const opts = [...m.entries()].sort((a,b)=>b[1]-a[1]);
-  if (tr) opts.push(['__tr',tr]);
-  if (st.typ && !m.has(st.typ) && st.typ!=='__tr') st.typ='';
-  const lab = v => v==='__tr' ? 'Všichni trenéři' : typL(v);
-  const all = [...m.values()].reduce((a,n)=>a+n,0);
-  $('#typs').innerHTML = `<button type="button" class="rchip" data-v="" aria-pressed="${!st.typ}">Všechny typy<span class="n">${all}</span></button>` + opts.map(([v,n])=>`<button type="button" class="rchip" data-v="${esc(v)}" aria-pressed="${st.typ===v}">${esc(lab(v))}<span class="n">${n}</span></button>`).join('');
-  $('#typlbl').textContent = st.typ ? lab(st.typ) : 'Všechny typy';
-  $('#typwrap').hidden = opts.length < 2; if ($('#typwrap').hidden) $('#typs').hidden = true;
+const FAV = ['Pikachu','Charizard','Eevee','Umbreon','Sylveon','Espeon','Glaceon','Mewtwo','Mew','Gengar','Lucario','Greninja','Rayquaza','Lugia','Snorlax','Gardevoir','Dragonite','Mimikyu','Blastoise','Venusaur','Charmander','Squirtle','Bulbasaur','Garchomp','Arcanine','Ninetales'];
+const favRe = {}; FAV.forEach(n=>favRe[n]=new RegExp('(^|[^A-Za-z])'+n+'([^A-Za-z]|$)','i'));
+const pkName = i => (i.n||'').split(' (')[0];
+const TR_ORDER = ['Supporter','Item','Stadium'];
+function typMatch(i, v){
+  if (v.startsWith('pk:')) { const n=v.slice(3); return i.t==='Pokémon' && favRe[n] && favRe[n].test(pkName(i)); }
+  return i.t===v;
 }
+function fillTyp(){
+  const pool = ITEMS.filter(i=>matches(i,'typ'));
+  const tr = TR_ORDER.map(t=>[t, pool.filter(i=>i.t===t).length]);
+  const fav = FAV.map(n=>['pk:'+n, pool.filter(i=>typMatch(i,'pk:'+n)).length]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  if (st.typ && st.typ.startsWith('pk:') && !fav.some(([v])=>v===st.typ)) fav.push([st.typ,0]);
+  const lab = v => v.startsWith('pk:') ? v.slice(3) : v;
+  const chip = ([v,n]) => `<button type="button" class="rchip" data-v="${esc(v)}" aria-pressed="${st.typ===v}"${n||st.typ===v?'':' disabled'}>${esc(lab(v))}<span class="n">${n}</span></button>`;
+  $('#typs').innerHTML = `<button type="button" class="rchip" data-v="" aria-pressed="${!st.typ}">Všechny karty</button>`
+    + `<div class="tgl">Trenéři</div>` + tr.map(chip).join('')
+    + (fav.length ? `<div class="tgl">Oblíbení Pokémoni</div>` + fav.map(chip).join('') : '');
+  $('#typlbl').textContent = st.typ ? lab(st.typ) : 'Všechny karty';
+}
+const NONOFF = new Set(['Pikachu Rare']);
 function fillRars(){
+  NONOFF.forEach(r=>st.rar.delete(r));
   const m = new Map();
-  for (const i of ITEMS) if (i._r && matches(i,'rar')) m.set(i._r,(m.get(i._r)||0)+1);
+  for (const i of ITEMS) if (i._r && !NONOFF.has(i._r) && matches(i,'rar')) m.set(i._r,(m.get(i._r)||0)+1);
   for (const r of st.rar) if (!m.has(r)) m.set(r,0);
   const list = [...m.keys()].sort((a,b)=>(RAR_IDX[a]??99)-(RAR_IDX[b]??99));
   $('#rars').innerHTML = list.map(r=>`<button type="button" class="rchip" data-r="${esc(r)}" aria-pressed="${st.rar.has(r)}" style="--dot:${RAR_COL[r]||'#98a0b4'}"><i></i>${esc(r)}<span class="n">${m.get(r)}</span></button>`).join('');
