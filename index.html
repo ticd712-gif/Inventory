@@ -76,6 +76,16 @@ main{padding-block:20px 64px}
 .fld{display:grid;gap:4px;flex:1 1 200px;min-width:0}
 .fld>span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .sel{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:0 12px;font-size:14px}
+.selbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
+.selbtn b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selbtn svg{flex:none;transition:transform .15s}
+.selbtn[aria-expanded="true"]{border-color:var(--ink)}
+.selbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.typs{display:flex;gap:6px;flex-wrap:wrap}
+.typs[hidden]{display:none}
+.typs .rchip{--dot:var(--muted)}
+.typs .rchip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.typs .rchip[aria-pressed="true"] .n{color:inherit;opacity:.75}
 .rlabel{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .rars{display:flex;gap:6px;flex-wrap:wrap}
 .rchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
@@ -196,7 +206,7 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
   <section class="panel closed" id="panel" aria-label="Filtry">
     <div class="row">
       <label class="fld"><span>Edice</span><select id="set" class="sel"></select></label>
-      <label class="fld" id="typwrap"><span>Typ karty</span><select id="typ" class="sel"></select></label>
+      <div class="fld" id="typwrap"><span>Typ karty</span><button type="button" id="typbtn" class="sel selbtn" aria-expanded="false" aria-controls="typs"><b id="typlbl">Všechny typy</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <label class="fld"><span>Řazení</span><select id="sort" class="sel">
         <option value="new">Nejnovější edice</option>
         <option value="rar">Nejvzácnější</option>
@@ -206,6 +216,7 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
         <option value="price-d" data-price>Od nejdražšího</option>
       </select></label>
     </div>
+    <div class="typs" id="typs" role="group" aria-label="Typ karty" hidden></div>
     <div class="rlabel" id="rlabel">Vzácnost</div>
     <div class="rars" id="rars" role="group" aria-labelledby="rlabel"></div>
   </section>
@@ -373,10 +384,12 @@ function fillTyp(){
   const tr = [...m.entries()].filter(([t])=>t!=='Pokémon').reduce((a,[,n])=>a+n,0);
   const opts = [...m.entries()].sort((a,b)=>b[1]-a[1]);
   if (tr) opts.push(['__tr',tr]);
-  const el = $('#typ');
-  el.innerHTML = `<option value="">Všechny typy</option>` + opts.map(([v,n])=>`<option value="${esc(v)}">${esc(v==='__tr'?'Všichni trenéři':typL(v))} (${n})</option>`).join('');
   if (st.typ && !m.has(st.typ) && st.typ!=='__tr') st.typ='';
-  el.value = st.typ; $('#typwrap').hidden = opts.length < 2;
+  const lab = v => v==='__tr' ? 'Všichni trenéři' : typL(v);
+  const all = [...m.values()].reduce((a,n)=>a+n,0);
+  $('#typs').innerHTML = `<button type="button" class="rchip" data-t="" aria-pressed="${!st.typ}">Všechny typy<span class="n">${all}</span></button>` + opts.map(([v,n])=>`<button type="button" class="rchip" data-t="${esc(v)}" aria-pressed="${st.typ===v}">${esc(lab(v))}<span class="n">${n}</span></button>`).join('');
+  $('#typlbl').textContent = st.typ ? lab(st.typ) : 'Všechny typy';
+  $('#typwrap').hidden = opts.length < 2; if ($('#typwrap').hidden) $('#typs').hidden = true;
 }
 function fillRars(){
   const m = new Map();
@@ -419,7 +432,8 @@ function cellHtml(i,k){
 /* ---------- events ---------- */
 let qT; $('#q').addEventListener('input', e=>{ clearTimeout(qT); qT=setTimeout(()=>{ st.q = norm(e.target.value.trim()); limit=PAGE; render(); },120); });
 $('#set').addEventListener('change', e=>{ st.set = e.target.value; limit=PAGE; render(); });
-$('#typ').addEventListener('change', e=>{ st.typ = e.target.value; limit=PAGE; render(); });
+$('#typbtn').addEventListener('click', ()=>{ const o = $('#typs').hidden; $('#typs').hidden = !o; $('#typbtn').setAttribute('aria-expanded', String(o)); });
+$('#typs').addEventListener('click', e=>{ const b=e.target.closest('[data-t]'); if(!b) return; const v=b.dataset.t; st.typ = (st.typ===v) ? '' : v; $('#typs').hidden = true; $('#typbtn').setAttribute('aria-expanded','false'); limit=PAGE; render(); });
 $('#sort').addEventListener('change', e=>{ st.sort = e.target.value; render(); });
 $('#rars').addEventListener('click', e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const r=b.dataset.r; st.rar.has(r)?st.rar.delete(r):st.rar.add(r); limit=PAGE; render(); });
 $('#chips').addEventListener('click', e=>{ const b=e.target.closest('[data-c]'); if(b){ st.cat=b.dataset.c; limit=PAGE; render(); } });
