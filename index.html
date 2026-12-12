@@ -5,16 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Domaria – Pokémon karty, Jumbo karty a časopisy skladem.">
 <meta name="theme-color" content="#0f121a">
+<link rel="canonical" href="https://ticd712-gif.github.io/Inventory/">
+<!-- link preview for Facebook / Messenger / WhatsApp (img/og.jpg is 1200x630) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Domaria">
+<meta property="og:url" content="https://ticd712-gif.github.io/Inventory/">
+<meta property="og:title" content="Domaria – Pokémon karty skladem">
+<meta property="og:description" content="Pokémon karty, sealed promo a sběratelské kousky skladem. U každé karty fotka přední i zadní strany. Vyber si a napiš mi na Facebook.">
+<meta property="og:image" content="https://ticd712-gif.github.io/Inventory/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Domaria a tři Pokémon karty z nabídky">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/logo.png">
 <style>html{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Domaria – Pokémon karty skladem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{
   --bg:#0f121a; --surface:#171b26; --surface-2:#1d2230; --surface-3:#242a3a; --ink:#e7e9f0; --muted:#98a0b4; --line:#2a3041;
   --accent:#8299ff; --accent-ink:#0f121a; --gold:#f0c43a; --gold-soft:#3a3115; --gold-ink:#f6dd8e; --auk:#f06a1d;
-  --f-display:"Unbounded",system-ui,sans-serif; --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f-display:"Unbounded",system-ui,sans-serif; --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -40,10 +54,10 @@ a{color:var(--accent)}
 @media (max-width:560px){.brand b{display:none}.cartbtn .lbl{display:none}.bar .wrap{gap:10px}}
 
 /* hero */
-.hero{border-bottom:1px solid var(--line);background:radial-gradient(1200px 400px at 80% 0%,rgba(130,153,255,.12),transparent 60%),linear-gradient(180deg,var(--surface),var(--bg))}
+.hero{border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--bg))}
 .hero .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:28px;padding-block:36px 32px}
 .hero-txt{flex:999 1 440px;min-width:0}
-.kicker{margin:0 0 10px;color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.kicker{margin:0 0 8px;color:var(--gold-ink);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4.4vw,42px);line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
 .lead{color:var(--muted);margin:14px 0 0;max-width:60ch;font-size:16px}
 .lead b{color:var(--ink);font-weight:600}
@@ -58,7 +72,6 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4.4vw,42px)
 .fan{flex:0 0 auto;position:relative;width:min(480px,44vw);height:330px;margin-inline:auto}
 .fan button{position:absolute;left:50%;top:50%;width:clamp(130px,13vw,176px);aspect-ratio:63/88;margin:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--surface-2);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transition:transform .25s ease,box-shadow .25s ease;cursor:pointer}
 .fan button img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:0}
-.fan button::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent 40%);pointer-events:none}
 .fan button:nth-child(1){transform:translate(-50%,-50%) translateX(-72%) translateY(4%) rotate(-10deg)}
 .fan button:nth-child(2){transform:translate(-50%,-50%) translateY(-6%);z-index:1}
 .fan button:nth-child(3){transform:translate(-50%,-50%) translateX(72%) translateY(4%) rotate(10deg)}
@@ -69,7 +82,16 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4.4vw,42px)
   .fan button:hover{box-shadow:0 26px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.2)}
 }
 .fan button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media (max-width:620px){.fan{display:none}}
+@media (max-width:620px){
+  .fan{display:none}
+  /* compact hero so the first cards show on the first screen */
+  .hero .wrap{padding-block:18px 16px}
+  .kicker{margin-bottom:6px}
+  h1{font-size:24px}
+  .lead{font-size:14px;margin-top:8px}
+  .contact,.meta{margin-top:12px}
+  .meta .tag:nth-child(3){display:none}
+}
 
 /* filters */
 main{padding-block:20px 64px}
@@ -81,7 +103,7 @@ main{padding-block:20px 64px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px;display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .fld{display:grid;gap:4px;flex:1 1 200px;min-width:0}
-.fld>span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fld>span{font-size:13px;font-weight:600;color:var(--muted)}
 .sel{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:0 12px;font-size:14px}
 .selbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
 .selbtn b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -94,12 +116,12 @@ main{padding-block:20px 64px}
 .typs[hidden]{display:none}
 .typs .rchip{--dot:var(--muted)}
 .typs .rchip:disabled{opacity:.4;cursor:default}
-.tgl{flex:1 1 100%;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.tgl{flex:1 1 100%;font-size:13px;font-weight:600;color:var(--muted);margin-top:4px}
 .typs .rchip .cd{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:11px}
 .typs .rchip[aria-pressed="true"] .cd{color:inherit;opacity:.75}
 .typs .rchip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .typs .rchip[aria-pressed="true"] .n{color:inherit;opacity:.75}
-.rlabel{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.rlabel{font-size:13px;font-weight:600;color:var(--muted)}
 .rars{display:flex;gap:6px;flex-wrap:wrap}
 .rchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
 .rchip i{width:9px;height:9px;border-radius:50%;background:var(--dot);flex:none}
@@ -200,6 +222,8 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
 .dr-f .row{gap:8px}
 .dr-f .btn{flex:1 1 auto;justify-content:center}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+/* with "Můj výběr" open, show the toast at the top so it never covers the drawer's buttons */
+#dr-root:not(:empty)~#toast-root .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
@@ -319,6 +343,9 @@ const SHOP_URL = 'https://ticd712-gif.github.io/Inventory/';
 const FB_URL = 'https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr';
 const slug = i => i.i.replace(/#/g,'h');
 const TH = /github\.io$/.test(location.hostname) ? '-t' : '';
+/* thumbnails: WebP online (about a quarter lighter); a card added without a .webp falls back to its -t.jpg */
+const TX = TH ? TH + '.webp' : '.jpg';
+document.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && /-t\.webp$/.test(im.src)) im.src = im.src.replace(/\.webp$/, '.jpg'); }, true);
 const byKey = Object.fromEntries(ITEMS.map(i=>[i.i,i]));
 /* stejné karty (stejný název a kategorie) se v mřížce slučují do jedné dlaždice */
 const GRP = {};
@@ -370,7 +397,7 @@ if (!SORTS.some(x=>x[0]===st.sort)) st.sort='new';
   const top = ITEMS.filter(i=>i.p && i.c==='card').sort((a,b)=>(RAR_RANK[b._r]||0)-(RAR_RANK[a._r]||0) || b._date.localeCompare(a._date)).slice(0,3);
   if (top.length<3) { $('#fan').hidden = true; return; }
   const order = [top[1], top[0], top[2]];
-  $('#fan').innerHTML = order.map(i=>`<button type="button" data-open="${esc(i.i)}" aria-label="Zobrazit: ${esc(i.n)}"><img src="img/${i.p}${TH}.jpg" alt="" width="315" height="420"></button>`).join('');
+  $('#fan').innerHTML = order.map(i=>`<button type="button" data-open="${esc(i.i)}" aria-label="Zobrazit: ${esc(i.n)}"><img src="img/${i.p}${TX}" alt="" width="315" height="420"></button>`).join('');
 })();
 
 /* ---------- filtering ---------- */
@@ -467,7 +494,9 @@ function render(){
   const active = (st.set?1:0) + (st.typ?1:0) + st.rar.size + (st.q?1:0) + (st.cat!=='all'?1:0);
   $('#clear').hidden = !active;
   $('#factive').textContent = (st.set?1:0) + (st.typ?1:0) + st.rar.size ? `aktivní: ${(st.set?1:0)+(st.typ?1:0)+st.rar.size}` : 'zobrazit';
-  $('#count').innerHTML = `<b>${shown.length}</b> ${shown.length===1?'položka':shown.length>=2&&shown.length<=4?'položky':'položek'}`;
+  const nItems = ITEMS.filter(i=>matches(i)).length;
+  const pol = n => n===1?'položka':n>=2&&n<=4?'položky':'položek';
+  $('#count').innerHTML = `<b>${nItems}</b> ${pol(nItems)}` + (shown.length < nItems ? ` · <b>${shown.length}</b> různých (stejné kusy jsou sloučené)` : '');
   const vis = shown.slice(0, limit);
   $('#grid').innerHTML = vis.length ? vis.map((i,k)=>cellHtml(i,k)).join('') : '<div class="empty"><b>Nic nenalezeno</b>Zkus jinou edici, vzácnost nebo název. <button class="clear" type="button" data-clear>Zrušit filtry</button></div>';
   $('#more').hidden = shown.length <= limit;
@@ -480,7 +509,7 @@ function cellHtml(i,k){
   const ed = i._set ? `${esc(i._setName)}${i._num?' · '+esc(i._num):''}` : '';
   if (multi(i)) return grpHtml(i,k);
   return `<article class="cell${inCart?' in':''}" id="${slug(i)}">
-    ${i.p ? `<button type="button" class="ph" data-k="${k}" aria-label="Zobrazit fotku: ${esc(i.n)}"><img src="img/${i.p}${TH}.jpg" alt="" loading="lazy" width="315" height="420">` : `<div class="ph"><div class="none">Fotka bude brzy přidána</div>`}${i.k>1?`<span class="badge b-qty">${ks(i.k)}</span>`:''}${i.p?'</button>':'</div>'}
+    ${i.p ? `<button type="button" class="ph" data-k="${k}" aria-label="Zobrazit fotku: ${esc(i.n)}"><img src="img/${i.p}${TX}" alt="" loading="lazy" width="315" height="420">` : `<div class="ph"><div class="none">Fotka bude brzy přidána</div>`}${i.k>1?`<span class="badge b-qty">${ks(i.k)}</span>`:''}${i.p?'</button>':'</div>'}
     <div class="body">
       ${i._r?`<span class="rp" style="--dot:${col}"><i></i><span>${esc(i._r)}</span></span>`:''}
       <div class="nm">${esc(i.n)}</div>
@@ -496,7 +525,7 @@ function grpHtml(i,k){
   const col = RAR_COL[i._r] || '#98a0b4';
   const ed = i._set ? `${esc(i._setName)}${i._num?' · '+esc(i._num):''}` : '';
   return `<article class="cell grp${nIn?' in':''}" id="${slug(i)}">
-    <button type="button" class="ph" data-g="${esc(i._gk)}" aria-label="Vybrat kus: ${esc(i.n)} (${n}×)">${i.p?`<img src="img/${i.p}${TH}.jpg" alt="" loading="lazy" width="315" height="420">`:'<div class="none">Fotka bude brzy přidána</div>'}<span class="badge b-grp">${n}× skladem</span></button>
+    <button type="button" class="ph" data-g="${esc(i._gk)}" aria-label="Vybrat kus: ${esc(i.n)} (${n}×)">${i.p?`<img src="img/${i.p}${TX}" alt="" loading="lazy" width="315" height="420">`:'<div class="none">Fotka bude brzy přidána</div>'}<span class="badge b-grp">${n}× skladem</span></button>
     <div class="body">
       ${i._r?`<span class="rp" style="--dot:${col}"><i></i><span>${esc(i._r)}</span></span>`:''}
       <div class="nm">${esc(i.n)}</div>
@@ -516,7 +545,7 @@ function pkShow(){
   $('#pk-root').innerHTML = `<div class="pk-bg" data-pk="close"></div><div class="pk" role="dialog" aria-modal="true" aria-labelledby="pkh">
     <div class="pk-h"><div><h2 id="pkh">${esc(i0.n)}</h2><p>Mám ${g.length} ${g.length<5?'kusy':'kusů'}. Každý má vlastní fotky přední i zadní strany – vyber si ten, jehož stav se ti líbí. Kliknutím na fotky je zvětšíš.</p></div><button class="x" type="button" data-pk="close" aria-label="Zavřít">×</button></div>
     <div class="pk-g">${g.map((x,n)=>{ const inC = cart.includes(x.i); return `<div class="pk-it${inC?' in':''}">
-      <button type="button" class="pv" data-pz="${n}" aria-label="Zvětšit fotky kusu ${esc(x.i)}">${x.p?`<img src="img/${x.p}${TH}.jpg" alt="Přední strana" loading="lazy">${x.b?`<img src="img/${x.p}-b.jpg" alt="Zadní strana" loading="lazy">`:''}`:'<span class="none">Bez fotky</span>'}</button>
+      <button type="button" class="pv" data-pz="${n}" aria-label="Zvětšit fotky kusu ${esc(x.i)}">${x.p?`<img src="img/${x.p}${TX}" alt="Přední strana" loading="lazy">${x.b?`<img src="img/${x.p}-b.jpg" alt="Zadní strana" loading="lazy">`:''}`:'<span class="none">Bez fotky</span>'}</button>
       <div class="lab"><span class="id">${esc(x.i)}</span><span>kus ${n+1}/${g.length}${x.k>1?' · '+ks(x.k):''}</span></div>
       <button type="button" class="add" data-add="${esc(x.i)}" aria-pressed="${inC}">${inC?'✓ Ve výběru':'+ Do výběru'}</button></div>`; }).join('')}</div>
   </div>`;
@@ -577,7 +606,7 @@ function drShow(){
   const items = cart.map(k=>byKey[k]);
   $('#dr-root').innerHTML = `<div class="dr-bg" data-dr="close"></div><div class="dr" role="dialog" aria-modal="true" aria-labelledby="drh">
     <div class="dr-h"><h2 id="drh">Můj výběr (${items.length})</h2><button class="x" type="button" data-dr="close" aria-label="Zavřít">×</button></div>
-    <div class="dr-list">${items.length ? items.map(i=>`<div class="dr-it">${i.p?`<img src="img/${i.p}${TH}.jpg" alt="">`:'<img alt="">'}<div><div class="nm">${esc(i.n)}</div><small><span class="id">${esc(i.i)}</span>${i._r?' · '+esc(i._r):''}${typeof i.pr==='number'?' · '+kc(i.pr):''}</small></div><button class="x" type="button" data-rm="${esc(i.i)}" aria-label="Odebrat ${esc(i.n)}">×</button></div>`).join('') : '<p style="color:var(--muted)">Zatím nic. U karty klepni na <b>+ Do výběru</b>.</p>'}</div>
+    <div class="dr-list">${items.length ? items.map(i=>`<div class="dr-it">${i.p?`<img src="img/${i.p}${TX}" alt="">`:'<img alt="">'}<div><div class="nm">${esc(i.n)}</div><small><span class="id">${esc(i.i)}</span>${i._r?' · '+esc(i._r):''}${typeof i.pr==='number'?' · '+kc(i.pr):''}</small></div><button class="x" type="button" data-rm="${esc(i.i)}" aria-label="Odebrat ${esc(i.n)}">×</button></div>`).join('') : '<p style="color:var(--muted)">Zatím nic. U karty klepni na <b>+ Do výběru</b>.</p>'}</div>
     ${items.length ? `<div class="dr-f">
       <p>Zprávu zkopíruj a pošli mi ji na Facebook. Ověřím, že je všechno skladem, a domluvíme cenu a dopravu.</p>
       <textarea class="msg" id="msg" aria-label="Text zprávy" readonly>${esc(cartMsg())}</textarea>
