@@ -224,6 +224,9 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 /* with "Můj výběr" open, show the toast at the top so it never covers the drawer's buttons */
 #dr-root:not(:empty)~#toast-root .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
+body.vyb .fan,body.vyb #chips,body.vyb #ftoggle,body.vyb #panel,body.vyb #meta,body.vyb .contact{display:none!important}
+body.vyb .hero .wrap{grid-template-columns:1fr}
+span.vyb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -342,6 +345,11 @@ const kc = n => n.toLocaleString('cs-CZ') + ' Kč';
 const SHOP_URL = 'https://ticd712-gif.github.io/Inventory/';
 const FB_URL = 'https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr';
 const slug = i => i.i.replace(/#/g,'h');
+/* ---------- výběr pro zájemce: ?vyber=h340-20,hh20-150,h158 ---------- */
+const VYB_RAW = new URLSearchParams(location.search).get('vyber') || '';
+const VYB = VYB_RAW ? new Map(VYB_RAW.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{ const m=x.match(/^(h+\d+)(?:-(\d+(?:\.\d+)?))?$/i); return m ? [m[1].toLowerCase().replace(/h/g,'#'), m[2]!=null?+m[2]:null] : null; }).filter(Boolean)) : null;
+if (VYB){ document.body.classList.add('vyb'); document.title = 'Tvůj výběr – Domaria'; }
+if (VYB) ITEMS.forEach(i=>{ if (VYB.has(i.i) && VYB.get(i.i)!=null) i.pr = VYB.get(i.i); });
 const TH = /github\.io$/.test(location.hostname) ? '-t' : '';
 /* thumbnails: WebP online (about a quarter lighter); a card added without a .webp falls back to its -t.jpg */
 const TX = TH ? TH + '.webp' : '.jpg';
@@ -352,7 +360,7 @@ const GRP = {};
 ITEMS.forEach(i=>{ i._gk = i.c+'|'+i.n; (GRP[i._gk] = GRP[i._gk] || []).push(i); });
 Object.values(GRP).forEach(g=>g.sort((a,b)=>a.i.length-b.i.length || (+a.i.replace(/\D/g,''))-(+b.i.replace(/\D/g,''))));
 const grpOf = i => GRP[i._gk] || [i];
-const multi = i => grpOf(i).length > 1;
+const multi = i => !VYB && grpOf(i).length > 1;
 const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 function toast(t){ const r=$('#toast-root'); r.innerHTML=`<div class="toast">${esc(t)}</div>`; clearTimeout(toast.t); toast.t=setTimeout(()=>r.innerHTML='',1800); }
 function copyText(t, done){
@@ -379,7 +387,7 @@ const PAGE = 60; let limit = PAGE, shown = [];
 function writeUrl(){
   const p = new URLSearchParams();
   if (st.cat!=='all') p.set('kat',st.cat); if (st.set) p.set('edice',st.set); if (st.typ) p.set('typ',st.typ);
-  if (st.rar.size) p.set('vzacnost',[...st.rar].join(',')); if (st.sort!=='new') p.set('razeni',st.sort); if (st.q) p.set('q',st.q);
+  if (st.rar.size) p.set('vzacnost',[...st.rar].join(',')); if (st.sort!=='new') p.set('razeni',st.sort); if (st.q) p.set('q',st.q); if (VYB_RAW) p.set('vyber',VYB_RAW);
   const qs = p.toString();
   try{ history.replaceState(null,'',location.pathname + (qs?'?'+qs:'') + location.hash); }catch(e){}
 }
@@ -388,6 +396,7 @@ function writeUrl(){
 const pieces = ITEMS.reduce((a,i)=>a+i.k,0);
 const nSets = new Set(ITEMS.map(i=>i._set).filter(Boolean)).size;
 $('#kicker').textContent = `${ITEMS.length} položek skladem`;
+if (VYB){ $('#kicker').textContent = 'Výběr pro tebe'; $('.hero h1').textContent = 'Karty, o které máš zájem'; $('.hero .lead').innerHTML = 'U každé karty je fotka přední i zadní strany – na fotkách je přesně ten kus, který dostaneš. Kliknutím na fotku ji zvětšíš.'; }
 $('#meta').innerHTML = `<span class="tag"><b>${ITEMS.length}</b> položek</span><span class="tag"><b>${pieces.toLocaleString('cs-CZ')}</b> kusů</span><span class="tag"><b>${nSets}</b> edic</span><span class="tag">Aktualizováno ${esc(UPDATED)}</span>`;
 $('#foot').textContent = `Nabídka platí ke dni ${UPDATED}. Co se mezitím prodalo, už nemusí být k mání. Napiš mi na Facebook a ověřím to.`;
 const SORTS = [['new','Nejnovější edice'],['rar','Nejvzácnější'],['name','Podle názvu A–Z'],['id','Podle čísla položky'],['price','Od nejlevnějšího',1],['price-d','Od nejdražšího',1]].filter(x=>HAS_PRICE||!x[2]);
@@ -402,6 +411,7 @@ if (!SORTS.some(x=>x[0]===st.sort)) st.sort='new';
 
 /* ---------- filtering ---------- */
 function matches(i, skip){
+  if (VYB && !VYB.has(i.i)) return false;
   if (skip!=='cat' && !(st.cat==='all' || i.c===st.cat)) return false;
   if (skip!=='set' && st.set && i._set!==st.set) return false;
   if (skip!=='typ' && st.typ && !typMatch(i, st.typ)) return false;
@@ -490,13 +500,18 @@ function render(){
   $('#chips').innerHTML = CATS.map(([k,l])=>{ const n = k==='all' ? ITEMS.length : ITEMS.filter(i=>i.c===k).length; return n ? `<button class="chip" type="button" data-c="${k}" aria-pressed="${st.cat===k}">${l}<span class="n">${n}</span></button>` : ''; }).join('');
   fillSets(); fillTyp(); fillSort(); fillRars();
   const seen = new Set();
-  shown = sortList(ITEMS.filter(i=>matches(i))).filter(i=>{ if (seen.has(i._gk)) return false; seen.add(i._gk); return true; });
+  shown = sortList(ITEMS.filter(i=>matches(i))).filter(i=>{ const g = VYB ? i.i : i._gk; if (seen.has(g)) return false; seen.add(g); return true; });
   const active = (st.set?1:0) + (st.typ?1:0) + st.rar.size + (st.q?1:0) + (st.cat!=='all'?1:0);
   $('#clear').hidden = !active;
   $('#factive').textContent = (st.set?1:0) + (st.typ?1:0) + st.rar.size ? `aktivní: ${(st.set?1:0)+(st.typ?1:0)+st.rar.size}` : 'zobrazit';
   const nItems = ITEMS.filter(i=>matches(i)).length;
   const pol = n => n===1?'položka':n>=2&&n<=4?'položky':'položek';
   $('#count').innerHTML = `<b>${nItems}</b> ${pol(nItems)}` + (shown.length < nItems ? ` · <b>${shown.length}</b> různých (stejné kusy jsou sloučené)` : '');
+  if (VYB){
+    const inV = ITEMS.filter(i=>VYB.has(i.i)), sum = inV.reduce((a,i)=>a+(typeof i.pr==='number'?i.pr:0),0), noP = inV.filter(i=>typeof i.pr!=='number').length, gone = VYB.size - inV.length;
+    const kar = n => n===1?'karta':n>=2&&n<=4?'karty':'karet';
+    $('#count').innerHTML = `<span class="vyb"><b>Tvůj výběr: ${inV.length} ${kar(inV.length)}</b>${sum?` · celkem <b>${kc(sum)}</b>`:''}${noP&&sum?` (u ${noP} bez ceny)`:''}${gone?` · ${gone} už není skladem`:''} · <a href="${location.pathname}">Zobrazit celou nabídku</a></span>`;
+  }
   const vis = shown.slice(0, limit);
   $('#grid').innerHTML = vis.length ? vis.map((i,k)=>cellHtml(i,k)).join('') : '<div class="empty"><b>Nic nenalezeno</b>Zkus jinou edici, vzácnost nebo název. <button class="clear" type="button" data-clear>Zrušit filtry</button></div>';
   $('#more').hidden = shown.length <= limit;
