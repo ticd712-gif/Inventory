@@ -349,8 +349,11 @@ function parseSet(n){
   if (code === 'PKMTCH') num = num.replace(/^SV-P\s*/i,'');
   return { code, num };
 }
+/* názvy položek psané česky -> anglicky (karty mají anglické názvy už ve skladu) */
+const NAME_EN = [[/^Pokémon oficiální časopis (.+)$/, 'Official Pokémon Magazine $1 (Czech edition)'], [/\b1\. edice\b/, '1st Edition'], [/\bčasopis\b/i, 'magazine'], [/\bzatavená\b/i, 'sealed']];
+if (EN) for (const i of ITEMS){ i._ncs = i.n; for (const [re,to] of NAME_EN) i.n = i.n.replace(re,to); }
 for (const i of ITEMS){
-  const s = parseSet(i.n);
+  const s = parseSet(i._ncs || i.n);
   i._set = s ? s.code : ''; i._num = s ? s.num : '';
   i._setName = s ? (SETS[s.code] ? SETS[s.code][0] : s.code) : '';
   if (EN) i._setName = i._setName.replace('japonská','Japanese');
@@ -450,7 +453,7 @@ function matches(i, skip){
   if (skip!=='typ' && st.typ && !typMatch(i, st.typ)) return false;
   if (skip!=='rar' && st.rar.size && !st.rar.has(i._r)) return false;
   if (st.q){
-    const t = st.q; const hay = norm([i.n, i.i, i._r, typL(i.t||''), i._setName, i._set].join(' '));
+    const t = st.q; const hay = norm([i.n, i._ncs||'', i.i, i._r, typL(i.t||''), i._setName, i._set].join(' '));
     if (!t.split(/\s+/).every(w => hay.includes(w))) return false;
   }
   return true;
