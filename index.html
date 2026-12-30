@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Domaria – Pokémon karty, Jumbo karty a časopisy skladem.">
 <meta name="theme-color" content="#0f121a">
-<link rel="canonical" href="https://ticd712-gif.github.io/Inventory/">
+<link rel="canonical" href="https://domaria-shop.cz/">
 <!-- link preview for Facebook / Messenger / WhatsApp (img/og.jpg is 1200x630) -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:site_name" content="Domaria">
-<meta property="og:url" content="https://ticd712-gif.github.io/Inventory/">
+<meta property="og:url" content="https://domaria-shop.cz/">
 <meta property="og:title" content="Domaria – Pokémon karty skladem">
 <meta property="og:description" content="Pokémon karty, sealed promo a sběratelské kousky skladem. U každé karty fotka přední i zadní strany. Vyber si a napiš mi na Facebook.">
-<meta property="og:image" content="https://ticd712-gif.github.io/Inventory/img/og.jpg">
+<meta property="og:image" content="https://domaria-shop.cz/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo Domaria a tři Pokémon karty z nabídky">
@@ -370,7 +370,7 @@ const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerC
 const ks = n => n + L(' ks',' pcs');
 const kc = n => { if (CUR==='eur'){ const e=(n/EUR_RATE).toLocaleString(EN?'en-GB':'cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2}); return EN ? '€'+e : e+' €'; } return EN ? n.toLocaleString('en-GB')+' CZK' : n.toLocaleString('cs-CZ')+' Kč'; };
 const T_IN = L('✓ Ve výběru','✓ Selected'), T_ADD = L('+ Do výběru','+ Add to selection');
-const SHOP_URL = 'https://ticd712-gif.github.io/Inventory/';
+const SHOP_URL = 'https://domaria-shop.cz/';
 const FB_URL = 'https://www.facebook.com/share/1ARKunrR7D/?mibextid=wwXIfr';
 const slug = i => i.i.replace(/#/g,'h');
 /* ---------- výběr pro zájemce: ?vyber=h340-20,hh20-150,h158 ---------- */
