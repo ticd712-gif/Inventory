@@ -448,6 +448,17 @@ if (!SORTS.some(x=>x[0]===st.sort)) st.sort='new';
 /* ---------- filtering ---------- */
 let qT_ = null, qTk = [];
 function qToks(){ if (qT_ !== st.q){ qT_ = st.q; qTk = st.q.split(/\s+/).flatMap(w => w[0]==='#' ? [w] : w.split(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/)).filter(Boolean); } return qTk; }
+/* slepené slovo („mewgg10“, „charex“, „pikachuv“): dá se rozdělit na kousky, z nichž každý je začátkem některého slova názvu
+   (čísla i uprostřed: 25 ~ 025); kousek z 1 znaku jen jako celé slovo (V) */
+function glued(t, wds){
+  const memo = new Map();
+  const fits = part => wds.some(w => w === part || (part.length >= 2 && (w.startsWith(part) || (/^\d+$/.test(part) && w.replace(/^0+/,'').startsWith(part)))));
+  const ok = p => { if (p === t.length) return true; if (memo.has(p)) return memo.get(p);
+    let r = false;
+    for (let e = t.length; e > p && !r; e--){ if (fits(t.slice(p, e))) r = ok(e); }
+    memo.set(p, r); return r; };
+  return t.length >= 3 && ok(0);
+}
 function matches(i, skip){
   if (VYB && !VYB.has(i.i)) return false;
   if (skip!=='cat' && !(st.cat==='all' || i.c===st.cat)) return false;
@@ -456,8 +467,8 @@ function matches(i, skip){
   if (skip!=='rar' && st.rar.size && !st.rar.has(i._r)) return false;
   if (st.q){
     /* každé slovo musí být někde v názvu, edici nebo vzácnosti, pořadí nehraje roli; „pik25“ = „pik 25“; číslo položky jen s # (#185) */
-    if (!i._hay) i._hay = norm([i.n, i._ncs||'', i._r, typL(i.t||''), i._setName, i._set].join(' '));
-    if (!qToks().every(w => w[0]==='#' ? norm(i.i)===w : i._hay.includes(w))) return false;
+    if (!i._hay){ i._hay = norm([i.n, i._ncs||'', i._r, typL(i.t||''), i._setName, i._set].join(' ')); i._wds = [...new Set(i._hay.split(/[^a-z0-9]+/).filter(Boolean))]; }
+    if (!qToks().every(w => w[0]==='#' ? norm(i.i)===w : (i._hay.includes(w) || glued(w, i._wds)))) return false;
   }
   return true;
 }
