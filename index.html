@@ -432,7 +432,7 @@ setFoot();
 function setToggles(){
   const lb = $('#langbtn'), cb = $('#curbtn');
   lb.textContent = EN ? 'CZ' : 'EN'; lb.setAttribute('aria-label', EN ? 'Přepnout do češtiny' : 'Switch to English'); lb.title = lb.getAttribute('aria-label');
-  cb.textContent = CUR==='eur' ? 'Kč' : '€'; cb.setAttribute('aria-label', CUR==='eur' ? L('Zobrazit ceny v korunách','Show prices in CZK') : L('Zobrazit ceny v eurech','Show prices in euros')); cb.title = cb.getAttribute('aria-label');
+  cb.textContent = CUR==='eur' ? 'CZK' : 'EUR'; cb.setAttribute('aria-label', CUR==='eur' ? L('Zobrazit ceny v korunách','Show prices in CZK') : L('Zobrazit ceny v eurech','Show prices in euros')); cb.title = cb.getAttribute('aria-label');
 }
 setToggles();
 const SORTS = [['new',L('Nejnovější edice','Newest sets')],['rar',L('Nejvzácnější','Rarest')],['name',L('Podle názvu A–Z','Name A–Z')],['id',L('Podle čísla položky','Item number')],['price',L('Od nejlevnějšího','Price: low to high'),1],['price-d',L('Od nejdražšího','Price: high to low'),1]].filter(x=>HAS_PRICE||!x[2]);
@@ -446,6 +446,8 @@ if (!SORTS.some(x=>x[0]===st.sort)) st.sort='new';
 })();
 
 /* ---------- filtering ---------- */
+let qT_ = null, qTk = [];
+function qToks(){ if (qT_ !== st.q){ qT_ = st.q; qTk = st.q.split(/\s+/).flatMap(w => w[0]==='#' ? [w] : w.split(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/)).filter(Boolean); } return qTk; }
 function matches(i, skip){
   if (VYB && !VYB.has(i.i)) return false;
   if (skip!=='cat' && !(st.cat==='all' || i.c===st.cat)) return false;
@@ -453,8 +455,9 @@ function matches(i, skip){
   if (skip!=='typ' && st.typ && !typMatch(i, st.typ)) return false;
   if (skip!=='rar' && st.rar.size && !st.rar.has(i._r)) return false;
   if (st.q){
-    const t = st.q; const hay = norm([i.n, i._ncs||'', i.i, i._r, typL(i.t||''), i._setName, i._set].join(' '));
-    if (!t.split(/\s+/).every(w => hay.includes(w))) return false;
+    /* každé slovo musí být někde v názvu, edici nebo vzácnosti, pořadí nehraje roli; „pik25“ = „pik 25“; číslo položky jen s # (#185) */
+    if (!i._hay) i._hay = norm([i.n, i._ncs||'', i._r, typL(i.t||''), i._setName, i._set].join(' '));
+    if (!qToks().every(w => w[0]==='#' ? norm(i.i)===w : i._hay.includes(w))) return false;
   }
   return true;
 }
