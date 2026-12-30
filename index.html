@@ -585,6 +585,13 @@ function cellHtml(i,k){
   </article>`;
 }
 
+/* cena sloučené dlaždice: jedna cena, nebo „od X“ když se kusy liší */
+function grpPrice(g){
+  const p = g.map(x=>x.pr).filter(v=>typeof v==='number');
+  if (!p.length) return '';
+  const lo = Math.min(...p), hi = Math.max(...p);
+  return `<span class="price">${lo===hi ? kc(lo) : L('od ','from ')+kc(lo)}</span>`;
+}
 function grpHtml(i,k){
   const g = grpOf(i), n = g.reduce((a,x)=>a+x.k,0), nIn = g.filter(x=>cart.includes(x.i)).length;
   const col = RAR_COL[i._r] || '#98a0b4';
@@ -595,7 +602,7 @@ function grpHtml(i,k){
       ${i._r?`<span class="rp" style="--dot:${col}"><i></i><span>${esc(i._r)}</span></span>`:''}
       <div class="nm">${esc(i.n)}</div>
       ${ed?`<div class="ed" title="${ed}">${ed}</div>`:''}${i.t&&i.t!=='Pokémon'?`<div class="ed">${esc(typL(i.t))}</div>`:''}
-      <div class="sub"><span class="id">${L(`${g.length} ${g.length<5?'kusy':'kusů'} s vlastní fotkou`,`${g.length} copies, each with its own photo`)}</span></div>
+      <div class="sub"><span class="id">${L(`${g.length} ${g.length<5?'kusy':'kusů'} s vlastní fotkou`,`${g.length} copies, each with its own photo`)}</span>${grpPrice(g)}</div>
     </div>
     <div class="acts"><button type="button" class="add" data-g="${esc(i._gk)}" aria-pressed="${!!nIn}">${nIn?L(`✓ ${nIn} ve výběru · změnit`,`✓ ${nIn} selected · change`):L('Vybrat kus','Choose a copy')}</button></div>
   </article>`;
@@ -611,7 +618,7 @@ function pkShow(){
     <div class="pk-h"><div><h2 id="pkh">${esc(i0.n)}</h2><p>${L(`Mám ${g.length} ${g.length<5?'kusy':'kusů'}. Každý má vlastní fotky přední i zadní strany – vyber si ten, jehož stav se ti líbí. Kliknutím na fotky je zvětšíš.`,`I have ${g.length} copies. Each has its own photos of the front and back – pick the one whose condition you like. Click the photos to enlarge them.`)}</p></div><button class="x" type="button" data-pk="close" aria-label="${L('Zavřít','Close')}">×</button></div>
     <div class="pk-g">${g.map((x,n)=>{ const inC = cart.includes(x.i); return `<div class="pk-it${inC?' in':''}">
       <button type="button" class="pv" data-pz="${n}" aria-label="${L('Zvětšit fotky kusu','Enlarge photos of')} ${esc(x.i)}">${x.p?`<img src="img/${x.p}${TX}" alt="${L('Přední strana','Front')}" loading="lazy">${x.b?`<img src="img/${x.p}-b.jpg" alt="${L('Zadní strana','Back')}" loading="lazy">`:''}`:`<span class="none">${L('Bez fotky','No photo')}</span>`}</button>
-      <div class="lab"><span class="id">${esc(x.i)}</span><span>${L('kus','copy')} ${n+1}/${g.length}${x.k>1?' · '+ks(x.k):''}</span></div>
+      <div class="lab"><span class="id">${esc(x.i)}</span><span>${typeof x.pr==='number'?`<b class="price" style="font-size:13px">${kc(x.pr)}</b> · `:''}${L('kus','copy')} ${n+1}/${g.length}${x.k>1?' · '+ks(x.k):''}</span></div>
       <button type="button" class="add" data-add="${esc(x.i)}" aria-pressed="${inC}">${inC?T_IN:T_ADD}</button></div>`; }).join('')}</div>
   </div>`;
 }
