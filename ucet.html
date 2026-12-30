@@ -146,6 +146,17 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const out = (form, text, kind = 'ok') => { const o = form.querySelector('.out'); o.innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ''; };
 const busy = (form, on) => form.querySelectorAll('button').forEach(b => b.disabled = on);
 const verifyUrl = { url: SITE + 'ucet.html' };
+/* oznámení Dominikovi na info@domaria-shop.cz, když se někdo přihlásí/odhlásí k novinkám (přes FormSubmit) */
+function notifyNews(on, name, email) {
+  try {
+    fetch('https://formsubmit.co/ajax/info@domaria-shop.cz', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: (on ? 'Nový odběratel novinek: ' : 'Odhlášení z novinek: ') + email, _template: 'table', _captcha: 'false',
+        Akce: on ? 'Přihlášení k odběru novinek' : 'Odhlášení z odběru novinek', Jméno: name, 'E-mail': email, Kdy: new Date().toLocaleString('cs-CZ') })
+    }).catch(() => {});
+  } catch (e) {}
+}
+let newsWas = false;
 
 /* záložky */
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
@@ -176,6 +187,7 @@ $('#f-register').addEventListener('submit', async e => {
       consentAt: serverTimestamp(), createdAt: serverTimestamp(), updatedAt: serverTimestamp()
     });
     try { await sendEmailVerification(cred.user, verifyUrl); } catch (e2) {}
+    if (f.newsletter.checked) notifyNews(true, f.firstName.value.trim() + ' ' + f.lastName.value.trim(), cred.user.email);
     render(cred.user);
   } catch (err) { welcome = false; out(f, errText(err, EN), 'err'); }
   busy(f, false);
@@ -215,6 +227,7 @@ $('#f-profile').addEventListener('submit', async e => {
       pickupType: f.pickupType.value || 'zbox', pickupPoint: f.pickupPoint.value.trim(), qr: qrData, newsletter: f.newsletter.checked,
       updatedAt: serverTimestamp()
     }, { merge: true });
+    if (f.newsletter.checked !== newsWas) { notifyNews(f.newsletter.checked, f.firstName.value.trim() + ' ' + f.lastName.value.trim(), user.email); newsWas = f.newsletter.checked; }
     out(f, L('Uloženo.', 'Saved.'));
   } catch (err) { out(f, errText(err, EN), 'err'); }
   busy(f, false);
@@ -271,7 +284,7 @@ async function render(u) {
   try { const s = await getDoc(doc(db, 'users', u.uid)); p = s.exists() ? s.data() : {}; } catch (e) {}
   const f = $('#f-profile');
   f.firstName.value = p.firstName || ''; f.lastName.value = p.lastName || ''; f.email.value = u.email; f.phone.value = p.phone || '';
-  f.pickupPoint.value = p.pickupPoint || ''; f.newsletter.checked = !!p.newsletter;
+  f.pickupPoint.value = p.pickupPoint || ''; f.newsletter.checked = !!p.newsletter; newsWas = !!p.newsletter;
   (f.querySelector(`[name=pickupType][value="${p.pickupType || 'zbox'}"]`) || {}).checked = true;
   qrData = p.qr || null; showQr();
   $('#hello').textContent = (welcome ? L('Vítej v Domarii, ', 'Welcome to Domaria, ') : L('Ahoj, ', 'Hi, ')) + (p.firstName || u.email) + (welcome ? '!' : '');
