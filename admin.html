@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Správa – Domaria</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="acc.css">
+<style>.wrap{max-width:1100px}.qrthumb{max-width:90px;border-radius:6px;background:#fff;padding:3px;cursor:zoom-in}.big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:9}.big img{max-width:90vw;max-height:90vh;background:#fff;padding:10px;border-radius:10px}</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="brand" href="./"><img src="img/logo.png" alt=""><span>Domaria · správa</span></a>
+  <span class="sp"></span><a class="btn sm" href="ucet.html">Můj účet</a>
+</div></div>
+<main class="wrap">
+  <div id="loading" class="muted">Načítám…</div>
+  <div id="deny" hidden class="card"><h1>Sem nemáš přístup</h1><p class="muted">Správa je jen pro účet info@domaria-shop.cz s potvrzeným e-mailem. <a href="ucet.html">Přihlásit se</a></p></div>
+
+  <section id="app" hidden>
+    <h1>Správa obchodu</h1>
+    <div class="tabs" role="group">
+      <button class="tab" data-tab="rev" aria-pressed="true">Recenze <span id="npend"></span></button>
+      <button class="tab" data-tab="cust" aria-pressed="false">Zákazníci</button>
+    </div>
+
+    <div class="card" id="t-rev">
+      <div class="acts" style="margin:0 0 10px">
+        <button class="btn sm" data-f="pending" aria-pressed="true">Čekají</button>
+        <button class="btn sm" data-f="approved">Zveřejněné</button>
+        <button class="btn sm" data-f="rejected">Zamítnuté</button>
+      </div>
+      <div id="revs"></div>
+    </div>
+
+    <div class="card" id="t-cust" hidden>
+      <div class="acts" style="margin:0 0 10px">
+        <button class="btn sm" id="copyNews">Zkopírovat e-maily odběratelů novinek</button>
+        <span class="muted" id="custInfo"></span>
+      </div>
+      <div style="overflow:auto"><table><thead><tr><th>Zákazník</th><th>Kontakt</th><th>Zásilkovna</th><th>QR</th><th>Novinky</th><th>Registrace</th></tr></thead><tbody id="custs"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { auth, db, isAdmin, errText, onAuthStateChanged, collection, getDocs, doc, updateDoc, deleteDoc } from './fb.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = t => t && t.seconds ? new Date(t.seconds * 1000).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+let reviews = [], users = [], filter = 'pending';
+
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('#t-rev').hidden = b.dataset.tab !== 'rev'; $('#t-cust').hidden = b.dataset.tab !== 'cust';
+}));
+document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawRev();
+}));
+
+function userOf(uid) { return users.find(u => u.id === uid); }
+function drawRev() {
+  const list = reviews.filter(r => (r.status || 'pending') === filter).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  $('#npend').textContent = reviews.filter(r => r.status === 'pending').length ? `(${reviews.filter(r => r.status === 'pending').length})` : '';
+  $('#revs').innerHTML = list.length ? list.map(r => {
+    const u = userOf(r.uid);
+    return `<div class="rev" data-id="${r.id}">
+      <div><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span> <b>${esc(r.name)}</b> <span class="muted">· ${dt(r.createdAt)} · ${u ? esc(u.email) : 'účet smazán'}</span> ${r.verified ? '<span class="badge ok">ověřený nákup</span>' : ''}</div>
+      <p style="margin:6px 0">${esc(r.text)}</p>
+      <div class="acts">
+        <label class="chk" style="margin:0 8px 0 0;align-items:center"><input type="checkbox" data-v ${r.verified ? 'checked' : ''}> opravdu u mě nakoupil</label>
+        ${r.status !== 'approved' ? '<button class="btn sm pri" data-a="approve">Zveřejnit</button>' : ''}
+        ${r.status !== 'rejected' ? '<button class="btn sm" data-a="reject">Nezveřejnit</button>' : ''}
+        <button class="btn sm bad" data-a="del">Smazat</button>
+      </div></div>`;
+  }).join('') : '<p class="muted">Nic tu není.</p>';
+}
+$('#revs').addEventListener('change', async e => {
+  const c = e.target.closest('[data-v]'); if (!c) return; const id = c.closest('[data-id]').dataset.id;
+  try { await updateDoc(doc(db, 'reviews', id), { verified: c.checked }); reviews.find(r => r.id === id).verified = c.checked; drawRev(); } catch (err) { alert(errText(err)); }
+});
+$('#revs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const id = b.closest('[data-id]').dataset.id; const r = reviews.find(x => x.id === id);
+  try {
+    if (b.dataset.a === 'del') { if (!confirm('Opravdu smazat recenzi? Nejde to vrátit.')) return; await deleteDoc(doc(db, 'reviews', id)); reviews = reviews.filter(x => x.id !== id); }
+    else { const st = b.dataset.a === 'approve' ? 'approved' : 'rejected'; await updateDoc(doc(db, 'reviews', id), { status: st }); r.status = st; }
+    drawRev();
+  } catch (err) { alert(errText(err)); }
+});
+
+function drawCust() {
+  const list = users.slice().sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  $('#custInfo').textContent = `${list.length} zákazníků · ${list.filter(u => u.newsletter).length} odebírá novinky`;
+  $('#custs').innerHTML = list.map(u => `<tr>
+    <td><b>${esc([u.firstName, u.lastName].join(' '))}</b></td>
+    <td>${esc(u.email)}<br>${esc(u.phone)}</td>
+    <td>${u.pickupPoint ? (u.pickupType === 'point' ? 'Výdejní místo: ' : 'Z-BOX: ') + esc(u.pickupPoint) : '<span class="muted">nevyplněno</span>'}</td>
+    <td>${u.qr ? `<img class="qrthumb" src="${u.qr}" alt="QR" data-big>` : ''}</td>
+    <td>${u.newsletter ? '✓' : ''}</td>
+    <td class="muted">${dt(u.createdAt)}</td></tr>`).join('');
+}
+$('#custs').addEventListener('click', e => { const i = e.target.closest('[data-big]'); if (!i) return; const d = document.createElement('div'); d.className = 'big'; d.innerHTML = `<img src="${i.src}" alt="QR">`; d.onclick = () => d.remove(); document.body.appendChild(d); });
+$('#copyNews').addEventListener('click', async () => { const t = users.filter(u => u.newsletter).map(u => u.email).join(', '); await navigator.clipboard.writeText(t); $('#copyNews').textContent = 'Zkopírováno ✓'; });
+
+onAuthStateChanged(auth, async u => {
+  $('#loading').hidden = true;
+  if (!isAdmin(u)) { $('#deny').hidden = false; $('#app').hidden = true; return; }
+  $('#deny').hidden = true; $('#app').hidden = false;
+  try {
+    const [rs, us] = await Promise.all([getDocs(collection(db, 'reviews')), getDocs(collection(db, 'users'))]);
+    reviews = rs.docs.map(d => ({ id: d.id, ...d.data() })); users = us.docs.map(d => ({ id: d.id, ...d.data() }));
+    drawRev(); drawCust();
+  } catch (err) { $('#revs').innerHTML = `<div class="msg err">${esc(errText(err))}</div>`; }
+});
+</script>
+</body>
+</html>

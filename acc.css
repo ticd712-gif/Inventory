@@ -1,0 +1,58 @@
+/* Domaria – společný vzhled stránek účtu, admin a zásad (navazuje na barvy katalogu) */
+:root{--bg:#0f121a;--surface:#171b26;--surface-2:#1d2230;--ink:#e7e9f0;--muted:#98a0b4;--line:#2a3041;--accent:#8299ff;--accent-ink:#0f121a;--gold:#f0c43a;--ok:#3ecf8e;--bad:#ff7a7a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:rgba(15,18,26,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700}
+.brand img{width:36px;height:36px;border-radius:50%}
+.bar .sp{flex:1}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+h1{font-family:"Unbounded",system-ui,sans-serif;font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.tabs{display:flex;gap:6px;margin:18px 0 0;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.f{display:grid;gap:4px;margin:0 0 12px}
+label.f>span{font-size:13px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],input[type=tel],select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.bad{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.msg{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);border:1px solid color-mix(in srgb,var(--ok) 50%,transparent)}
+.msg.err{background:color-mix(in srgb,var(--bad) 15%,transparent);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent)}
+.msg.warn{background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.seg input{accent-color:var(--accent)}
+.qr{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.qr img{max-width:180px;border-radius:10px;background:#fff;padding:6px}
+.stars{display:inline-flex;gap:2px;color:var(--gold);letter-spacing:1px}
+.starpick{display:flex;gap:4px;margin:0 0 12px}
+.starpick button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:var(--line);padding:2px}
+.starpick button.on{color:var(--gold)}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-child{border-top:0}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.badge.warn{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}

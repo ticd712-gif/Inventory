@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Můj účet – Domaria</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="acc.css">
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="brand" href="./"><img src="img/logo.png" alt=""><span>Domaria</span></a>
+  <span class="sp"></span>
+  <a class="btn sm" href="./" data-t="← Zpět do nabídky|← Back to the catalogue">← Zpět do nabídky</a>
+</div></div>
+
+<main class="wrap">
+  <div id="loading" class="muted" data-t="Načítám…|Loading…">Načítám…</div>
+
+  <!-- nepřihlášený -->
+  <section id="guest" hidden>
+    <h1 data-t="Můj účet|My account">Můj účet</h1>
+    <p class="muted" data-t="S účtem si uložíš údaje pro Zásilkovnu, můžeš psát recenze a odebírat novinky o nových kartách.|With an account you can save your Zásilkovna (Packeta) details, write reviews and get news about new cards.">S účtem si uložíš údaje pro Zásilkovnu, můžeš psát recenze a odebírat novinky o nových kartách.</p>
+    <div class="tabs" role="group">
+      <button class="tab" type="button" data-tab="login" aria-pressed="true" data-t="Přihlásit se|Sign in">Přihlásit se</button>
+      <button class="tab" type="button" data-tab="register" aria-pressed="false" data-t="Registrace|Register">Registrace</button>
+      <button class="tab" type="button" data-tab="reset" aria-pressed="false" data-t="Zapomenuté heslo|Forgot password">Zapomenuté heslo</button>
+    </div>
+
+    <form class="card" id="f-login" autocomplete="on">
+      <label class="f"><span>E-mail</span><input type="email" name="email" required autocomplete="email"></label>
+      <label class="f"><span data-t="Heslo|Password">Heslo</span><input type="password" name="password" required autocomplete="current-password"></label>
+      <div class="acts"><button class="btn pri" type="submit" data-t="Přihlásit se|Sign in">Přihlásit se</button></div>
+      <div class="out"></div>
+    </form>
+
+    <form class="card" id="f-register" hidden autocomplete="on">
+      <div class="row2">
+        <label class="f"><span data-t="Jméno|First name">Jméno</span><input type="text" name="firstName" required autocomplete="given-name"></label>
+        <label class="f"><span data-t="Příjmení|Last name">Příjmení</span><input type="text" name="lastName" required autocomplete="family-name"></label>
+      </div>
+      <label class="f"><span>E-mail</span><input type="email" name="email" required autocomplete="email"></label>
+      <div class="row2">
+        <label class="f"><span data-t="Heslo (aspoň 8 znaků)|Password (at least 8 characters)">Heslo (aspoň 8 znaků)</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label class="f"><span data-t="Heslo znovu|Repeat password">Heslo znovu</span><input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <label class="chk"><input type="checkbox" name="consent" required><span data-t="Souhlasím se <a href=&quot;zasady.html&quot; target=&quot;_blank&quot;>zpracováním osobních údajů</a>.|I agree to the <a href=&quot;zasady.html&quot; target=&quot;_blank&quot;>processing of personal data</a>.">Souhlasím se <a href="zasady.html" target="_blank">zpracováním osobních údajů</a>.</span></label>
+      <label class="chk"><input type="checkbox" name="newsletter"><span data-t="Chci e-mailem dostávat novinky – když přidám nové karty, pošlu seznam s cenami. Odhlásit se dá kdykoli.|Send me news by email – when I add new cards I will send a list with prices. You can unsubscribe at any time.">Chci e-mailem dostávat novinky – když přidám nové karty, pošlu seznam s cenami. Odhlásit se dá kdykoli.</span></label>
+      <div class="acts"><button class="btn pri" type="submit" data-t="Vytvořit účet|Create account">Vytvořit účet</button></div>
+      <div class="out"></div>
+    </form>
+
+    <form class="card" id="f-reset" hidden>
+      <p class="muted" data-t="Pošlu ti e-mail s odkazem, přes který si nastavíš nové heslo.|I will send you an email with a link to set a new password.">Pošlu ti e-mail s odkazem, přes který si nastavíš nové heslo.</p>
+      <label class="f"><span>E-mail</span><input type="email" name="email" required autocomplete="email"></label>
+      <div class="acts"><button class="btn pri" type="submit" data-t="Poslat odkaz|Send link">Poslat odkaz</button></div>
+      <div class="out"></div>
+    </form>
+  </section>
+
+  <!-- přihlášený -->
+  <section id="member" hidden>
+    <h1 id="hello"></h1>
+    <p class="muted" id="who"></p>
+    <div class="msg warn" id="verify" hidden>
+      <span data-t="Potvrď prosím svůj e-mail – poslal jsem ti zprávu s odkazem. Bez potvrzení nejde psát recenze.|Please confirm your email – I sent you a message with a link. You cannot write reviews until you confirm.">Potvrď prosím svůj e-mail – poslal jsem ti zprávu s odkazem. Bez potvrzení nejde psát recenze.</span>
+      <div class="acts"><button class="btn sm" type="button" id="resend" data-t="Poslat znovu|Send again">Poslat znovu</button><button class="btn sm" type="button" id="recheck" data-t="Už jsem potvrdil|I have confirmed">Už jsem potvrdil</button></div>
+    </div>
+    <p id="adminlink" hidden><a class="btn" href="admin.html" data-t="Správa obchodu (admin)|Shop admin">Správa obchodu (admin)</a></p>
+
+    <form class="card" id="f-profile">
+      <h2 data-t="Údaje pro doručení přes Zásilkovnu|Delivery details (Zásilkovna / Packeta)">Údaje pro doručení přes Zásilkovnu</h2>
+      <div class="row2">
+        <label class="f"><span data-t="Jméno|First name">Jméno</span><input type="text" name="firstName" autocomplete="given-name"></label>
+        <label class="f"><span data-t="Příjmení|Last name">Příjmení</span><input type="text" name="lastName" autocomplete="family-name"></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>E-mail</span><input type="email" name="email" readonly></label>
+        <label class="f"><span data-t="Telefon|Phone">Telefon</span><input type="tel" name="phone" autocomplete="tel" placeholder="+420 …"></label>
+      </div>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="pickupType" value="zbox"> Z-BOX</label>
+        <label><input type="radio" name="pickupType" value="point"> <span data-t="Výdejní místo|Pick-up point">Výdejní místo</span></label>
+      </div>
+      <label class="f"><span data-t="Název nebo adresa Z-BOXu / výdejního místa|Name or address of the Z-BOX / pick-up point">Název nebo adresa Z-BOXu / výdejního místa</span><input type="text" name="pickupPoint" placeholder="např. Z-BOX Praha 4, Plamínkové 1"></label>
+      <p class="muted" style="margin-top:-6px;font-size:13px"><a href="https://www.zasilkovna.cz/pobocky" target="_blank" rel="noopener" data-t="Najít místo na mapě Zásilkovny →|Find a place on the Zásilkovna map →">Najít místo na mapě Zásilkovny →</a></p>
+      <div class="f">
+        <span style="font-size:13px;font-weight:600;color:var(--muted)" data-t="QR kód ze Zásilkovny (nepovinné)|Zásilkovna QR code (optional)">QR kód ze Zásilkovny (nepovinné)</span>
+        <div class="qr">
+          <img id="qrimg" alt="QR" hidden>
+          <div class="acts" style="margin:0">
+            <label class="btn sm"><input type="file" id="qrfile" accept="image/*" hidden><span data-t="Nahrát obrázek|Upload image">Nahrát obrázek</span></label>
+            <button class="btn sm" type="button" id="qrdel" hidden data-t="Odebrat|Remove">Odebrat</button>
+          </div>
+        </div>
+      </div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" name="newsletter"><span data-t="Odebírat novinky e-mailem|Receive news by email">Odebírat novinky e-mailem</span></label>
+      <div class="acts"><button class="btn pri" type="submit" data-t="Uložit údaje|Save details">Uložit údaje</button></div>
+      <div class="out"></div>
+    </form>
+
+    <form class="card" id="f-review">
+      <h2 id="recenze" data-t="Napsat recenzi|Write a review">Napsat recenzi</h2>
+      <p class="muted" data-t="Recenze se zobrazí na webu po schválení. Pokud jsi u mě nakoupil, označím ji jako ověřený nákup.|Reviews appear on the site after approval. If you bought from me, it will be marked as a verified purchase.">Recenze se zobrazí na webu po schválení. Pokud jsi u mě nakoupil, označím ji jako ověřený nákup.</p>
+      <div class="starpick" id="stars" role="radiogroup"></div>
+      <label class="f"><span data-t="Tvoje recenze|Your review">Tvoje recenze</span><textarea name="text" maxlength="2000" required></textarea></label>
+      <label class="f"><span data-t="Podpis u recenze|Name shown with the review">Podpis u recenze</span><input type="text" name="name" maxlength="60" required></label>
+      <div class="acts"><button class="btn pri" type="submit" data-t="Odeslat recenzi|Submit review">Odeslat recenzi</button></div>
+      <div class="out"></div>
+      <div id="myrev"></div>
+    </form>
+
+    <div class="card">
+      <h2 data-t="Účet|Account">Účet</h2>
+      <div class="acts">
+        <button class="btn" type="button" id="logout" data-t="Odhlásit se|Sign out">Odhlásit se</button>
+        <button class="btn bad" type="button" id="delask" data-t="Smazat účet|Delete account">Smazat účet</button>
+      </div>
+      <div id="delbox" hidden class="msg err" style="margin-top:12px">
+        <p style="margin:0 0 8px" data-t="Smaže se účet, údaje pro Zásilkovnu i QR kód. Schválené recenze zůstanou bez vazby na účet. Akci nelze vrátit.|Your account, delivery details and QR code will be deleted. Approved reviews stay but are no longer linked to you. This cannot be undone.">Smaže se účet, údaje pro Zásilkovnu i QR kód. Schválené recenze zůstanou bez vazby na účet. Akci nelze vrátit.</p>
+        <label class="f"><span data-t="Pro potvrzení zadej heslo|Enter your password to confirm">Pro potvrzení zadej heslo</span><input type="password" id="delpw" autocomplete="current-password"></label>
+        <div class="acts"><button class="btn bad" type="button" id="delgo" data-t="Ano, smazat účet|Yes, delete my account">Ano, smazat účet</button><button class="btn" type="button" id="delno" data-t="Zpět|Cancel">Zpět</button></div>
+        <div class="out"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><a href="zasady.html" data-t="Zásady ochrany osobních údajů|Privacy policy">Zásady ochrany osobních údajů</a> · <a href="mailto:info@domaria-shop.cz">info@domaria-shop.cz</a></footer>
+
+<script type="module">
+import {
+  auth, db, isAdmin, errText, SITE, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, sendEmailVerification, sendPasswordResetEmail, deleteUser, reload, reauthenticateWithCredential, EmailAuthProvider,
+  doc, getDoc, setDoc, deleteDoc, collection, addDoc, query, where, getDocs, serverTimestamp
+} from './fb.js';
+
+const EN = (() => { try { return localStorage.getItem('dshop-lang') === 'en'; } catch (e) { return false; } })();
+const L = (cs, en) => EN ? en : cs;
+document.documentElement.lang = EN ? 'en' : 'cs';
+if (EN) { document.title = 'My account – Domaria'; document.querySelectorAll('[data-t]').forEach(el => { const p = el.dataset.t.split('|'); el.innerHTML = p[1] ?? p[0]; }); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const out = (form, text, kind = 'ok') => { const o = form.querySelector('.out'); o.innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ''; };
+const busy = (form, on) => form.querySelectorAll('button').forEach(b => b.disabled = on);
+const verifyUrl = { url: SITE + 'ucet.html' };
+
+/* záložky */
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  ['login', 'register', 'reset'].forEach(k => $('#f-' + k).hidden = k !== b.dataset.tab);
+}));
+if (location.hash === '#registrace') document.querySelector('[data-tab="register"]').click();
+
+/* přihlášení */
+$('#f-login').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; busy(f, true); out(f, '');
+  try { await signInWithEmailAndPassword(auth, f.email.value.trim(), f.password.value); }
+  catch (err) { out(f, errText(err, EN), 'err'); }
+  busy(f, false);
+});
+
+/* registrace */
+$('#f-register').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; out(f, '');
+  if (f.password.value !== f.password2.value) return out(f, L('Hesla se neshodují.', 'Passwords do not match.'), 'err');
+  if (!f.consent.checked) return out(f, L('Bez souhlasu se zpracováním údajů účet založit nejde.', 'You need to agree to the processing of personal data.'), 'err');
+  busy(f, true); welcome = true;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, f.email.value.trim(), f.password.value);
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      firstName: f.firstName.value.trim(), lastName: f.lastName.value.trim(), email: cred.user.email,
+      phone: '', pickupType: 'zbox', pickupPoint: '', qr: null, newsletter: f.newsletter.checked,
+      consentAt: serverTimestamp(), createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    });
+    try { await sendEmailVerification(cred.user, verifyUrl); } catch (e2) {}
+    render(cred.user);
+  } catch (err) { welcome = false; out(f, errText(err, EN), 'err'); }
+  busy(f, false);
+});
+let welcome = false;
+
+/* zapomenuté heslo */
+$('#f-reset').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; busy(f, true);
+  try { await sendPasswordResetEmail(auth, f.email.value.trim(), verifyUrl); out(f, L('Pokud k e-mailu existuje účet, odkaz je na cestě. Zkontroluj i spam.', 'If an account exists for this email, the link is on its way. Check spam too.')); }
+  catch (err) { out(f, errText(err, EN), 'err'); }
+  busy(f, false);
+});
+
+/* profil */
+let qrData = null, user = null;
+function showQr() { $('#qrimg').hidden = !qrData; if (qrData) $('#qrimg').src = qrData; $('#qrdel').hidden = !qrData; }
+$('#qrfile').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    const max = 700, sc = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.85, d = c.toDataURL('image/jpeg', q);
+    while (d.length > 350000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+    qrData = d; showQr(); out($('#f-profile'), L('Obrázek je připravený – nezapomeň kliknout na Uložit údaje.', 'Image ready – remember to click Save details.'), 'warn');
+  } catch (err) { out($('#f-profile'), L('Obrázek se nepodařilo načíst.', 'Could not read the image.'), 'err'); }
+  e.target.value = '';
+});
+$('#qrdel').addEventListener('click', () => { qrData = null; showQr(); out($('#f-profile'), L('QR kód odebrán – ulož údaje.', 'QR code removed – save your details.'), 'warn'); });
+$('#f-profile').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; busy(f, true);
+  try {
+    await setDoc(doc(db, 'users', user.uid), {
+      firstName: f.firstName.value.trim(), lastName: f.lastName.value.trim(), email: user.email, phone: f.phone.value.trim(),
+      pickupType: f.pickupType.value || 'zbox', pickupPoint: f.pickupPoint.value.trim(), qr: qrData, newsletter: f.newsletter.checked,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    out(f, L('Uloženo.', 'Saved.'));
+  } catch (err) { out(f, errText(err, EN), 'err'); }
+  busy(f, false);
+});
+
+/* recenze */
+let rating = 5;
+function drawStars() { $('#stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-s="${n}" class="${n <= rating ? 'on' : ''}" aria-label="${n}">★</button>`).join(''); }
+$('#stars').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { rating = +b.dataset.s; drawStars(); } });
+drawStars();
+$('#f-review').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; out(f, '');
+  if (!user.emailVerified) return out(f, L('Nejdřív potvrď e-mail (odkaz ve zprávě od nás).', 'Please confirm your email first.'), 'err');
+  busy(f, true);
+  try {
+    await addDoc(collection(db, 'reviews'), { uid: user.uid, name: f.name.value.trim(), rating, text: f.text.value.trim(), status: 'pending', verified: false, createdAt: serverTimestamp() });
+    f.text.value = ''; out(f, L('Díky! Recenze čeká na schválení.', 'Thank you! Your review is waiting for approval.')); loadMyReviews();
+  } catch (err) { out(f, errText(err, EN), 'err'); }
+  busy(f, false);
+});
+async function loadMyReviews() {
+  const snap = await getDocs(query(collection(db, 'reviews'), where('uid', '==', user.uid)));
+  const rows = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const st = s => s === 'approved' ? `<span class="badge ok">${L('zveřejněno', 'published')}</span>` : s === 'rejected' ? `<span class="badge bad">${L('nezveřejněno', 'not published')}</span>` : `<span class="badge warn">${L('čeká na schválení', 'awaiting approval')}</span>`;
+  $('#myrev').innerHTML = rows.length ? `<h2 style="margin-top:18px">${L('Moje recenze', 'My reviews')}</h2>` + rows.map(r => `<div class="rev"><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span> ${st(r.status)} ${r.verified ? `<span class="badge ok">${L('ověřený nákup', 'verified purchase')}</span>` : ''}<div>${esc(r.text)}</div></div>`).join('') : '';
+}
+
+/* ověření e-mailu */
+$('#resend').addEventListener('click', async () => { try { await sendEmailVerification(user, verifyUrl); $('#resend').textContent = L('Odesláno ✓', 'Sent ✓'); } catch (err) { alert(errText(err, EN)); } });
+$('#recheck').addEventListener('click', async () => { await reload(user); render(auth.currentUser); });
+
+/* odhlášení a smazání */
+$('#logout').addEventListener('click', () => signOut(auth));
+$('#delask').addEventListener('click', () => { $('#delbox').hidden = false; });
+$('#delno').addEventListener('click', () => { $('#delbox').hidden = true; });
+$('#delgo').addEventListener('click', async () => {
+  const box = $('#delbox'); busy(box, true);
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, $('#delpw').value));
+    await deleteDoc(doc(db, 'users', user.uid));
+    await deleteUser(user);
+    location.href = './';
+  } catch (err) { out(box, errText(err, EN), 'err'); busy(box, false); }
+});
+
+/* stav přihlášení */
+async function render(u) {
+  user = u; $('#loading').hidden = true;
+  $('#guest').hidden = !!u; $('#member').hidden = !u;
+  if (!u) return;
+  $('#verify').hidden = u.emailVerified;
+  $('#adminlink').hidden = !isAdmin(u);
+  let p = {};
+  try { const s = await getDoc(doc(db, 'users', u.uid)); p = s.exists() ? s.data() : {}; } catch (e) {}
+  const f = $('#f-profile');
+  f.firstName.value = p.firstName || ''; f.lastName.value = p.lastName || ''; f.email.value = u.email; f.phone.value = p.phone || '';
+  f.pickupPoint.value = p.pickupPoint || ''; f.newsletter.checked = !!p.newsletter;
+  (f.querySelector(`[name=pickupType][value="${p.pickupType || 'zbox'}"]`) || {}).checked = true;
+  qrData = p.qr || null; showQr();
+  $('#hello').textContent = (welcome ? L('Vítej v Domarii, ', 'Welcome to Domaria, ') : L('Ahoj, ', 'Hi, ')) + (p.firstName || u.email) + (welcome ? '!' : '');
+  $('#who').textContent = welcome ? L('Účet je založený. Na e-mail ti přišla zpráva s odkazem k potvrzení adresy.', 'Your account is ready. We sent you an email with a link to confirm your address.') : u.email;
+  const rf = $('#f-review'); if (!rf.name.value) rf.name.value = [p.firstName, p.lastName ? p.lastName[0] + '.' : ''].filter(Boolean).join(' ');
+  loadMyReviews().catch(() => {});
+}
+onAuthStateChanged(auth, u => { render(u); });
+</script>
+</body>
+</html>
