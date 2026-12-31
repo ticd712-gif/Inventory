@@ -146,13 +146,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const out = (form, text, kind = 'ok') => { const o = form.querySelector('.out'); o.innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ''; };
 const busy = (form, on) => form.querySelectorAll('button').forEach(b => b.disabled = on);
 const verifyUrl = { url: SITE + 'ucet.html' };
-/* oznámení Dominikovi na info@domaria-shop.cz, když se někdo přihlásí/odhlásí k novinkám (přes FormSubmit) */
+/* oznámení Dominikovi na info@domaria-shop.cz, když se někdo přihlásí/odhlásí k novinkám (přes Web3Forms; veřejný klíč) */
+const W3F_KEY = '7141f12f-4529-4899-913e-ff750e85e427';
 function notifyNews(on, name, email) {
   try {
-    fetch('https://formsubmit.co/ajax/info@domaria-shop.cz', {
+    fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: (on ? 'Nový odběratel novinek: ' : 'Odhlášení z novinek: ') + email, _template: 'table', _captcha: 'false',
-        Akce: on ? 'Přihlášení k odběru novinek' : 'Odhlášení z odběru novinek', Jméno: name, 'E-mail': email, Kdy: new Date().toLocaleString('cs-CZ') })
+      body: JSON.stringify({ access_key: W3F_KEY, subject: (on ? 'Nový odběratel novinek: ' : 'Odhlášení z novinek: ') + email,
+        from_name: 'Domaria web', Akce: on ? 'Přihlášení k odběru novinek' : 'Odhlášení z odběru novinek', Jméno: name, 'E-mail': email, Kdy: new Date().toLocaleString('cs-CZ') })
     }).catch(() => {});
   } catch (e) {}
 }
