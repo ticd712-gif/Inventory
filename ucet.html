@@ -245,7 +245,11 @@ $('#f-review').addEventListener('submit', async e => {
   if (!user.emailVerified) return out(f, L('Nejdřív potvrď e-mail (odkaz ve zprávě od nás).', 'Please confirm your email first.'), 'err');
   busy(f, true);
   try {
-    await addDoc(collection(db, 'reviews'), { uid: user.uid, name: f.name.value.trim(), rating, text: f.text.value.trim(), status: 'pending', verified: false, createdAt: serverTimestamp() });
+    // po potvrzení e-mailu má přihlášení pořád starý token (email_verified=false) – obnovíme ho, jinak databáze zápis odmítne
+    try { await reload(user); } catch (_) {}
+    await user.getIdToken(true);
+    const data = { uid: user.uid, name: f.name.value.trim().slice(0, 60), rating, text: f.text.value.trim().slice(0, 2000), status: 'pending', verified: false, createdAt: serverTimestamp() };
+    await addDoc(collection(db, 'reviews'), data);
     f.text.value = ''; out(f, L('Díky! Recenze čeká na schválení.', 'Thank you! Your review is waiting for approval.')); loadMyReviews();
   } catch (err) { out(f, errText(err, EN), 'err'); }
   busy(f, false);
