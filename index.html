@@ -251,6 +251,7 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
 #dr-root:not(:empty)~#toast-root .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
 body.vyb .fan,body.vyb #chips,body.vyb #ftoggle,body.vyb #panel,body.vyb #meta,body.vyb .contact{display:none!important}
 body.vyb .hero .wrap{grid-template-columns:1fr}
+body:not(.vyb) #kicker,body:not(.vyb) .hero .lead,body:not(.vyb) #meta{display:none}
 body.vyb #recenze{display:none}
 span.vyb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
@@ -271,11 +272,8 @@ span.vyb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
   <div class="wrap">
     <div class="hero-txt">
       <p class="kicker" id="kicker">Skladem</p>
-      <h1 data-en="Pokémon cards, sealed promos and collectibles">Pokémon karty, sealed promo a sběratelské kousky</h1>
+      <h1 data-en="Pokémon cards and collectibles">Pokémon karty a sběratelské předměty</h1>
       <p class="lead" data-en="Everything I have in stock right now, with photos of the front and back. Add cards to &lt;b&gt;My selection&lt;/b&gt; and send me an inquiry – I will reply by email.">Všechno, co mám teď skladem, s fotkou přední i zadní strany. Vyber si karty do <b>Mého výběru</b> a pošli mi poptávku – ozvu se ti e-mailem.</p>
-      <nav class="contact" aria-label="Kontakt">
-        <a class="cbtn" href="mailto:info@domaria-shop.cz">info@domaria-shop.cz<span data-en="email me">napiš mi e-mail</span></a>
-      </nav>
       <div class="meta" id="meta"></div>
     </div>
     <div class="fan" id="fan" aria-label="Vybrané karty"></div>
@@ -283,9 +281,10 @@ span.vyb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </header>
 
 <main class="wrap" id="nabidka">
-  <div class="cats" id="chips" role="group" aria-label="Kategorie"></div>
   <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="panel"><span data-en="Filters &amp; sorting">Filtry a řazení</span><span class="act" id="factive"></span></button>
   <section class="panel closed" id="panel" aria-label="Filtry">
+    <div class="rlabel" data-en="Category">Kategorie</div>
+    <div class="cats" id="chips" role="group" aria-label="Kategorie"></div>
     <div class="row">
       <div class="fld" id="setwrap"><span data-en="Set">Edice</span><button type="button" id="setbtn" class="sel selbtn" data-pick="set" aria-expanded="false" aria-controls="sets"><b id="setlbl">Všechny edice</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="fld" id="typwrap"><span data-en="Card type">Typ karty</span><button type="button" id="typbtn" class="sel selbtn" data-pick="typ" aria-expanded="false" aria-controls="typs"><b id="typlbl">Všechny karty</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
@@ -595,7 +594,8 @@ function render(){
   const pAct = (st.pmin!=null || st.pmax!=null) ? 1 : 0;
   const active = (st.set?1:0) + (st.typ?1:0) + st.rar.size + (st.q?1:0) + (st.cat!=='all'?1:0) + pAct;
   $('#clear').hidden = !active;
-  $('#factive').textContent = (st.set?1:0) + (st.typ?1:0) + st.rar.size + pAct ? `${L('aktivní','active')}: ${(st.set?1:0)+(st.typ?1:0)+st.rar.size+pAct}` : L('zobrazit','show');
+  const nAct = (st.set?1:0) + (st.typ?1:0) + st.rar.size + pAct + (st.cat!=='all'?1:0);
+  $('#factive').textContent = nAct ? `${L('aktivní','active')}: ${nAct}` : L('zobrazit','show');
   const nItems = ITEMS.filter(i=>matches(i)).length;
   const pol = n => EN ? (n===1?'item':'items') : n===1?'položka':n>=2&&n<=4?'položky':'položek';
   $('#count').innerHTML = `<b>${nItems}</b> ${pol(nItems)}` + (shown.length < nItems ? ` · <b>${shown.length}</b> ${L('různých (stejné kusy jsou sloučené)','unique (identical copies are grouped)')}` : '');
