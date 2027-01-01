@@ -24,6 +24,7 @@
     <div class="tabs" role="group">
       <button class="tab" data-tab="rev" aria-pressed="true">Recenze <span id="npend"></span></button>
       <button class="tab" data-tab="cust" aria-pressed="false">Zákazníci</button>
+      <button class="tab" data-tab="stat" aria-pressed="false">Návštěvnost</button>
     </div>
 
     <div class="card" id="t-rev">
@@ -42,8 +43,31 @@
       </div>
       <div style="overflow:auto"><table><thead><tr><th>Zákazník</th><th>Kontakt</th><th>Zásilkovna</th><th>QR</th><th>Novinky</th><th>Registrace</th></tr></thead><tbody id="custs"></tbody></table></div>
     </div>
+    <div class="card" id="t-stat" hidden>
+      <div class="gcgrid" id="gcgrid"></div>
+      <p class="muted" id="gcinfo" style="margin:12px 0">Načítám…</p>
+      <a class="btn sm" href="https://domaria-shop.goatcounter.com" target="_blank" rel="noopener">Podrobné statistiky v GoatCounteru (odkud lidé přišli, země, zařízení) ↗</a>
+    </div>
   </section>
 </main>
+<style>.gcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.gcbox{border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:12px 14px}.gcbox b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gcbox span{font-size:12px;opacity:.7}</style>
+<script>
+(function(){
+  const GC='https://domaria-shop.goatcounter.com/counter/TOTAL.json';
+  const d=n=>{const x=new Date(Date.now()-n*864e5);return x.toISOString().slice(0,10);};
+  const P=[['Dnes',d(0),d(0)],['Včera',d(1),d(1)],['Posledních 7 dní',d(6),d(0)],['Posledních 30 dní',d(29),d(0)],['Celkem',null,null]];
+  let done=false;
+  window.loadGC=async function(){
+    if(done) return; done=true;
+    const grid=document.getElementById('gcgrid'), info=document.getElementById('gcinfo');
+    try{
+      const res=await Promise.all(P.map(async([l,a,b])=>{ const u=GC+(a?`?start=${a}&end=${b}`:''); const r=await fetch(u); if(!r.ok) throw new Error(r.status); const j=await r.json(); return [l,j.count]; }));
+      grid.innerHTML=res.map(([l,c])=>`<div class="gcbox"><b>${c}</b><span>${l}</span></div>`).join('');
+      info.textContent='Počet návštěvníků webu domaria-shop.cz (unikátní návštěvy). Data z GoatCounteru, obnoví se při každém otevření této záložky.';
+    }catch(e){ done=false; info.innerHTML='Čísla se nepodařilo načíst. V GoatCounteru musí být zapnuté <b>Settings → „Allow adding visitor counts on your website“</b>. Podrobné statistiky zatím najdeš přes tlačítko níže.'; }
+  };
+})();
+</script>
 <script type="module">
 import { auth, db, isAdmin, errText, onAuthStateChanged, collection, getDocs, doc, updateDoc, deleteDoc } from './fb.js';
 const $ = s => document.querySelector(s);
@@ -53,7 +77,7 @@ let reviews = [], users = [], filter = 'pending';
 
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $('#t-rev').hidden = b.dataset.tab !== 'rev'; $('#t-cust').hidden = b.dataset.tab !== 'cust';
+  $('#t-rev').hidden = b.dataset.tab !== 'rev'; $('#t-cust').hidden = b.dataset.tab !== 'cust'; $('#t-stat').hidden = b.dataset.tab !== 'stat'; if (b.dataset.tab === 'stat' && window.loadGC) window.loadGC();
 }));
 document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
   filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawRev();
