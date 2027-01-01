@@ -50,10 +50,10 @@
     </div>
   </section>
 </main>
-<style>.gcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.gcbox{border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:12px 14px}.gcbox b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gcbox span{font-size:12px;opacity:.7}</style>
+<style>.gcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.gcbox{border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:12px 14px}.gcbox b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gcbox span{font-size:12px;opacity:.7;display:block}.gcbox small{font-size:11px;opacity:.55}</style>
 <script>
 (function(){
-  const GC='https://domaria-shop.goatcounter.com/counter/TOTAL.json';
+  const GC_BASE='https://domaria-shop.goatcounter.com/counter/';
   const d=n=>{const x=new Date(Date.now()-n*864e5);return x.toISOString().slice(0,10);};
   /* end je v GoatCounteru exkluzivní */
   const P=[['Dnes',d(0),d(-1)],['Včera',d(1),d(0)],['Posledních 7 dní',d(6),d(-1)],['Posledních 30 dní',d(29),d(-1)],['Celkem',null,null]];
@@ -62,9 +62,12 @@
     if(done) return; done=true;
     const grid=document.getElementById('gcgrid'), info=document.getElementById('gcinfo');
     try{
-      const res=await Promise.all(P.map(async([l,a,b])=>{ const u=GC+(a?`?start=${a}&end=${b}`:''); const r=await fetch(u); if(!r.ok) throw new Error(r.status); const j=await r.json(); return [l,j.count]; }));
-      grid.innerHTML=res.map(([l,c])=>`<div class="gcbox"><b>${c}</b><span>${l}</span></div>`).join('');
-      info.textContent='Počet návštěvníků webu domaria-shop.cz (unikátní návštěvy). Data z GoatCounteru, obnoví se při každém otevření této záložky.';
+      const PAGES=[['/','nabídka'],['/ucet.html','účet'],['/zasady.html','zásady']];
+      const num=t=>parseInt(String(t||'0').replace(/\D/g,''),10)||0;
+      const one=async(path,a,b)=>{ try{ const r=await fetch(GC_BASE+encodeURIComponent(path)+'.json'+(a?`?start=${a}&end=${b}`:'')); if(r.status===404) return 0; if(!r.ok) throw new Error(r.status); return num((await r.json()).count); }catch(e){ if(String(e.message)==='403') throw e; return 0; } };
+      const res=await Promise.all(P.map(async([l,a,b])=>{ const per=await Promise.all(PAGES.map(([p])=>one(p,a,b))); return [l, per.reduce((x,y)=>x+y,0), per]; }));
+      grid.innerHTML=res.map(([l,c,per])=>`<div class="gcbox"><b>${c.toLocaleString('cs-CZ')}</b><span>${l}</span><small>${PAGES.map(([,n],k)=>per[k]?`${n} ${per[k]}`:'').filter(Boolean).join(' · ')||'&nbsp;'}</small></div>`).join('');
+      info.textContent='Počet zobrazení stránek webu domaria-shop.cz (nabídka, Můj účet, zásady). Data z GoatCounteru se načtou při každém otevření záložky; nové návštěvy se můžou objevit s pár minutovým zpožděním. Návštěvníci s blokovačem reklam se nezapočítají.';
     }catch(e){ done=false; info.innerHTML='Čísla se nepodařilo načíst. V GoatCounteru musí být zapnuté <b>Settings → „Allow adding visitor counts on your website“</b>. Podrobné statistiky zatím najdeš přes tlačítko níže.'; }
   };
 })();
