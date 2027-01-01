@@ -242,6 +242,7 @@ footer{border-top:1px solid var(--line);padding-block:24px calc(32px + env(safe-
 .msg{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:10px;font:inherit;font-size:13px;color:var(--ink)}
 .dr-f .row{gap:8px}
 .dr-f .btn{flex:1 1 auto;justify-content:center}
+.offer{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--muted)}.offer input{width:84px;min-height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);padding:0 8px;font:inherit;font-size:13px}
 .inq{display:grid;gap:8px}.inq input{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:0 12px;font:inherit}
 .inq input:invalid.touched{border-color:#e5484d}.inq .msg{min-height:64px}.inq .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .inq-st{margin:0;font-size:13px}.inq-st.ok{color:#2fb46b}.inq-st.err{color:#e5484d}
@@ -715,18 +716,19 @@ function cartMsg(){
   return L(`Ahoj, mám zájem o tyto položky z Domarie (${SHOP_URL}):\n`, `Hi, I am interested in these items from Domaria (${SHOP_URL}):\n`) + lines.map(l=>'• '+l).join('\n') + L(`\n\nJsou ještě k mání? Díky!`, `\n\nAre they still available? Thanks!`);
 }
 let drFocus = null;
+const offers = {};
 function drShow(){
   const items = cart.map(k=>byKey[k]);
   $('#dr-root').innerHTML = `<div class="dr-bg" data-dr="close"></div><div class="dr" role="dialog" aria-modal="true" aria-labelledby="drh">
     <div class="dr-h"><h2 id="drh">${L('Můj výběr','My selection')} (${items.length})</h2><button class="x" type="button" data-dr="close" aria-label="${L('Zavřít','Close')}">×</button></div>
-    <div class="dr-list">${items.length ? items.map(i=>`<div class="dr-it">${i.p?`<img src="img/${i.p}${TX}" alt="">`:'<img alt="">'}<div><div class="nm">${esc(i.n)}</div><small><span class="id">${esc(i.i)}</span>${i._r?' · '+esc(i._r):''}${typeof i.pr==='number'?' · '+kc(i.pr):''}</small></div><button class="x" type="button" data-rm="${esc(i.i)}" aria-label="${L('Odebrat','Remove')} ${esc(i.n)}">×</button></div>`).join('') : `<p style="color:var(--muted)">${L('Zatím nic. U karty klepni na <b>+ Do výběru</b>.','Nothing yet. Tap <b>+ Add to selection</b> on a card.')}</p>`}</div>
+    <div class="dr-list">${items.length ? items.map(i=>`<div class="dr-it">${i.p?`<img src="img/${i.p}${TX}" alt="">`:'<img alt="">'}<div><div class="nm">${esc(i.n)}</div><small><span class="id">${esc(i.i)}</span>${i._r?' · '+esc(i._r):''}${typeof i.pr==='number'?' · '+kc(i.pr):' · '+L('cena na dotaz','price on request')}</small><label class="offer"><span>${L('Moje nabídka','My offer')}</span><input type="number" inputmode="numeric" min="0" step="1" data-offer="${esc(i.i)}" value="${offers[i.i]??''}" placeholder="—"><span>Kč</span></label></div><button class="x" type="button" data-rm="${esc(i.i)}" aria-label="${L('Odebrat','Remove')} ${esc(i.n)}">×</button></div>`).join('') : `<p style="color:var(--muted)">${L('Zatím nic. U karty klepni na <b>+ Do výběru</b>.','Nothing yet. Tap <b>+ Add to selection</b> on a card.')}</p>`}</div>
     ${items.length ? `<div class="dr-f">
       <form id="inq" class="inq" novalidate>
-        <p>${L('Pošli mi poptávku. Ověřím, že je všechno skladem, a ozvu se ti e-mailem s cenou a dopravou.','Send me an inquiry. I will check that everything is in stock and email you back with the price and shipping.')}</p>
+        <p>${L('Pošli mi poptávku. U každé položky můžeš napsat svou nabídku ceny. Ověřím, že je všechno skladem, a ozvu se ti e-mailem s cenou a dopravou.','Send me an inquiry. You can enter your own price offer for each item. I will check that everything is in stock and email you back with the price and shipping.')}</p>
         <input name="name" required autocomplete="name" placeholder="${L('Jméno *','Name *')}" aria-label="${L('Jméno','Name')}" value="${esc(store.get('dshop-inq',{}).name||'')}">
         <input name="email" type="email" required autocomplete="email" placeholder="${L('E-mail *','Email *')}" aria-label="E-mail" value="${esc(store.get('dshop-inq',{}).email||'')}">
         <input name="phone" type="tel" autocomplete="tel" placeholder="${L('Telefon (nepovinné)','Phone (optional)')}" aria-label="${L('Telefon','Phone')}" value="${esc(store.get('dshop-inq',{}).phone||'')}">
-        <textarea class="msg" name="note" placeholder="${L('Poznámka – třeba způsob dopravy nebo nabídka ceny (nepovinné)','Note – e.g. shipping method or your price offer (optional)')}" aria-label="${L('Poznámka','Note')}"></textarea>
+        <textarea class="msg" name="note" placeholder="${L('Poznámka – třeba způsob dopravy nebo nabídka za celý výběr (nepovinné)','Note – e.g. shipping method or an offer for the whole selection (optional)')}" aria-label="${L('Poznámka','Note')}"></textarea>
         <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="row"><button class="btn pri" type="submit">${L('Odeslat poptávku','Send inquiry')}</button></div>
         <p class="inq-st" role="status" aria-live="polite"></p>
@@ -739,6 +741,7 @@ function drShow(){
 function drClose(){ $('#dr-root').innerHTML=''; if (drFocus) drFocus.focus(); }
 $('#cartbtn').addEventListener('click', e=>{ drFocus = e.currentTarget; drShow(); });
 const W3F_KEY = '7141f12f-4529-4899-913e-ff750e85e427';
+$('#dr-root').addEventListener('input', e=>{ const o=e.target.closest('[data-offer]'); if(!o) return; const n=parseFloat(o.value); if(isFinite(n)&&n>0) offers[o.dataset.offer]=Math.round(n); else delete offers[o.dataset.offer]; });
 $('#dr-root').addEventListener('submit', async e=>{
   const f = e.target.closest('#inq'); if (!f) return; e.preventDefault();
   const stEl = f.querySelector('.inq-st'), btn = f.querySelector('[type=submit]');
@@ -749,17 +752,18 @@ $('#dr-root').addEventListener('submit', async e=>{
   const items = cart.map(k=>byKey[k]).filter(Boolean);
   const total = items.reduce((a,i)=>a+(typeof i.pr==='number'?i.pr:0),0);
   const czkF = n => n.toLocaleString('cs-CZ')+' Kč';
-  const lines = items.map(i=>`• ${i.i} ${i.n}${typeof i.pr==='number'?' – '+czkF(i.pr):' – cena na dotaz'}`).join('\n');
+  const lines = items.map(i=>`• ${i.i} ${i.n}${typeof i.pr==='number'?' – '+czkF(i.pr):' – cena na dotaz'}${offers[i.i]?' → NABÍDKA: '+czkF(offers[i.i]):''}`).join('\n');
+  const offSum = items.reduce((a,i)=>a+(offers[i.i]||0),0);
   btn.disabled = true; stEl.className='inq-st'; stEl.textContent=L('Odesílám…','Sending…');
   try{
     const r = await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
       access_key: W3F_KEY, subject: `Poptávka z webu: ${v('name')} – ${items.length} ks`, from_name: 'Domaria web', replyto: v('email'),
       'Jméno': v('name'), 'E-mail': v('email'), 'Telefon': v('phone')||'—', 'Jazyk': LANG==='en'?'EN':'CZ',
-      'Položky': lines, 'Součet ceníkových cen': total ? czkF(total) : '—', 'Poznámka': v('note')||'—' })});
+      'Položky': lines, 'Součet ceníkových cen': total ? czkF(total) : '—', 'Součet nabídek zákazníka': offSum ? czkF(offSum)+` (${items.filter(i=>offers[i.i]).length} z ${items.length} ks)` : '—', 'Poznámka': v('note')||'—' })});
     const j = await r.json().catch(()=>({}));
     if (!r.ok || j.success===false) throw new Error(j.message||r.status);
     store.set('dshop-inq',{name:v('name'),email:v('email'),phone:v('phone')});
-    cart=[]; saveCart(); render();
+    cart=[]; saveCart(); Object.keys(offers).forEach(k=>delete offers[k]); render();
     $('#dr-root .dr-list').innerHTML = `<p class="inq-st ok" style="font-size:15px">${L('Díky! Poptávka odešla. Ozvu se ti co nejdřív na e-mail ','Thanks! Your inquiry has been sent. I will get back to you soon at ')}<b>${esc(v('email'))}</b>.</p>`;
     f.closest('.dr-f').remove();
   }catch(x){ btn.disabled=false; stEl.className='inq-st err'; stEl.textContent=L('Odeslání se nepovedlo. Zkus to prosím znovu, nebo mi napiš na info@domaria-shop.cz.','Sending failed. Please try again or email me at info@domaria-shop.cz.'); }
