@@ -148,6 +148,7 @@ main{padding-block:20px 64px}
 .rchip .n{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:12px}
 .rchip[aria-pressed="true"]{border-color:var(--dot);background:color-mix(in srgb,var(--dot) 22%,var(--surface-2))}
 .resline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.resline:has(#count:empty):has(#clear[hidden]){display:none}
 .resline b{color:var(--ink)}
 .clear{border:0;background:none;color:var(--accent);font-weight:600;padding:8px 4px;min-height:44px}
 .ftoggle{display:none}
@@ -598,7 +599,7 @@ function render(){
   $('#factive').textContent = nAct ? `${L('aktivní','active')}: ${nAct}` : L('zobrazit','show');
   const nItems = ITEMS.filter(i=>matches(i)).length;
   const pol = n => EN ? (n===1?'item':'items') : n===1?'položka':n>=2&&n<=4?'položky':'položek';
-  $('#count').innerHTML = `<b>${nItems}</b> ${pol(nItems)}` + (shown.length < nItems ? ` · <b>${shown.length}</b> ${L('různých (stejné kusy jsou sloučené)','unique (identical copies are grouped)')}` : '');
+  $('#count').innerHTML = active ? `${L('Nalezeno','Found')}: <b>${nItems}</b> ${pol(nItems)}` : '';
   if (VYB){
     const inV = ITEMS.filter(i=>VYB.has(i.i)), sum = inV.reduce((a,i)=>a+(typeof i.pr==='number'?i.pr:0),0), noP = inV.filter(i=>typeof i.pr!=='number').length, gone = VYB.size - inV.length;
     const kar = n => EN ? (n===1?'card':'cards') : n===1?'karta':n>=2&&n<=4?'karty':'karet';
