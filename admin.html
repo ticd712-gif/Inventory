@@ -55,7 +55,8 @@
 (function(){
   const GC='https://domaria-shop.goatcounter.com/counter/TOTAL.json';
   const d=n=>{const x=new Date(Date.now()-n*864e5);return x.toISOString().slice(0,10);};
-  const P=[['Dnes',d(0),d(0)],['Včera',d(1),d(1)],['Posledních 7 dní',d(6),d(0)],['Posledních 30 dní',d(29),d(0)],['Celkem',null,null]];
+  /* end je v GoatCounteru exkluzivní */
+  const P=[['Dnes',d(0),d(-1)],['Včera',d(1),d(0)],['Posledních 7 dní',d(6),d(-1)],['Posledních 30 dní',d(29),d(-1)],['Celkem',null,null]];
   let done=false;
   window.loadGC=async function(){
     if(done) return; done=true;
