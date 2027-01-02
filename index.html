@@ -27,12 +27,15 @@
 <style>
 :root{
   --bg:#0f121a; --surface:#171b26; --surface-2:#1d2230; --surface-3:#242a3a; --ink:#e7e9f0; --muted:#98a0b4; --line:#2a3041;
-  --accent:#8299ff; --accent-ink:#0f121a; --gold:#f0c43a; --gold-soft:#3a3115; --gold-ink:#f6dd8e; --auk:#f06a1d;
+  --accent:#f5b82e; --accent-ink:#1a1204; --gold:#f0c43a; --gold-soft:#3a3115; --gold-ink:#f6dd8e; --auk:#f06a1d;
   --f-display:"Unbounded",system-ui,sans-serif; --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;left:-10vw;right:-10vw;top:-30vh;height:85vh;z-index:-1;pointer-events:none;background:radial-gradient(60% 55% at 50% 45%,rgba(255,150,40,.30),rgba(255,120,30,.10) 45%,transparent 72%);filter:blur(24px);animation:glow 30s ease-in-out infinite alternate}
+@keyframes glow{from{transform:translate3d(-3vw,0,0) scale(1)}to{transform:translate3d(3vw,2vh,0) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+body{isolation:isolate;position:relative;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent)}
